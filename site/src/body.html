@@ -1,0 +1,342 @@
+<canvas id="c" aria-hidden="true"></canvas>
+<canvas id="map" aria-hidden="true"></canvas>
+<div id="maplabels" aria-hidden="true"></div>
+<div id="grain"></div>
+<div id="vig"></div>
+
+<!-- ============ loader ============ -->
+<div id="loader" role="progressbar" aria-label="Loading the flight" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div id="deck">
+    <div class="lc" data-k="1"><span class="ix">01</span><canvas class="art" width="72" height="52"></canvas><b>BRIEF</b></div>
+    <div class="lc" data-k="2"><span class="ix">02</span><canvas class="art" width="72" height="52"></canvas><b>KUBIK SCAN</b></div>
+    <div class="lc" data-k="3"><span class="ix">03</span><canvas class="art" width="72" height="52"></canvas><b>PEAKX</b></div>
+    <div class="lc" data-k="4"><span class="ix">04</span><canvas class="art" width="72" height="52"></canvas><b>SAAR LABS</b></div>
+    <div class="lc" data-k="5"><span class="ix">05</span><canvas class="art" width="72" height="52"></canvas><b>MISSION LOG</b></div>
+    <div class="lc" data-k="6"><span class="ix">06</span><canvas class="art" width="72" height="52"></canvas><b>TEST RANGE</b></div>
+    <div class="lc" data-k="7"><span class="ix">07</span><canvas class="art" width="72" height="52"></canvas><b>FLIGHT LOG</b></div>
+    <div class="lc" data-k="8"><span class="ix">08</span><canvas class="art" width="72" height="52"></canvas><b>PILOT</b></div>
+    <div class="lc" data-k="9"><span class="ix">09</span><canvas class="art" width="72" height="52"></canvas><b>COMMS</b></div>
+    <div class="lc" data-k="10"><span class="ix">10</span><canvas class="art" width="72" height="52"></canvas><b>LANDING</b></div>
+    <div class="bc">
+      <svg class="radar" viewBox="-50 -50 100 100" aria-hidden="true">
+        <circle r="46" class="r0"/><circle r="31" class="r1"/><circle r="16" class="r1"/>
+        <path d="M-46 0H46M0-46V46" class="r1"/>
+        <g class="sweep"><path d="M0 0L0 -46A46 46 0 0 1 22 -40.4Z" class="cone"/><path d="M0 0V-46" class="arm"/></g>
+        <circle r="2.6" class="hub"/>
+      </svg>
+      <p class="lt">LOADING</p>
+      <p class="pc"><span id="ldpc">0</span>%</p>
+      <p class="sys" id="ldsys">PRE-FLIGHT</p>
+    </div>
+  </div>
+  <p class="cap">Shivanand Shukla · product manager</p>
+</div>
+
+<!-- ============ site chrome ============ -->
+<header id="top">
+  <a id="logo" href="#start" aria-label="Back to the start">SHIV<i>.</i>FLY</a>
+  <p id="tally" aria-live="polite">Waypoints 0 of 10</p>
+  <div id="hdg" aria-hidden="true"><div class="win"><div id="hdgStrip"></div></div><b id="hdgv">000</b></div>
+  <nav id="tools">
+    <button id="btnSound" type="button" aria-pressed="false">SOUND OFF</button>
+    <button id="btnPlay" type="button">PRESS START</button>
+  </nav>
+</header>
+<ol id="rail" aria-label="Waypoints"></ol>
+<div id="alt" aria-hidden="true"><div class="tape"></div><div class="box"><span class="lb">ALT</span><b id="altv">35000</b></div></div>
+<div id="toast" role="status"></div>
+<div id="tbox" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="tb-l"><b>SHIV-1</b> <span id="tbJet">F-22</span><br><span id="tbData">0 KT</span><br><span id="tbWpt">ON PATROL</span></span></div>
+<div id="flash" aria-hidden="true"></div>
+
+<!-- ============ the flight ============ -->
+<main id="main">
+  <section class="stop hero" id="start" data-k="0" aria-label="Start">
+    <div class="hl">
+      <p class="cs"><span class="px">CALLSIGN SHIV</span><i class="dot"></i><span>On patrol · scroll to fly the route</span></p>
+      <h1><span class="ln"><span>Shivanand Shukla,</span></span><span class="ln"><span>product manager who ships.</span></span></h1>
+      <p class="who"><span class="ln"><span>3+ years building AI, fintech and blockchain products, now in the PGP in Technology &amp; Business Management at Masters' Union.</span></span></p>
+      <p class="tags"><span>PRODUCT</span><span>AI BUILDER</span><span>FINTECH</span></p>
+    </div>
+    <div class="acts">
+      <a class="b-scroll" href="#brief"><i class="chev"></i>Scroll for the tour</a>
+      <button class="b-start" type="button" data-play>PRESS START</button>
+      <a class="b-list" href="#landing"><i class="lst"></i>See it as a list</a>
+    </div>
+  </section>
+
+  <section class="stop" id="brief" data-k="1" aria-label="01 Pre-flight brief">
+    <article class="card" data-deco="gauges">
+      <p class="kick"><span class="px">01 PRE-FLIGHT BRIEF</span> Summary</p>
+      <h2>Who is flying</h2>
+      <p class="lead">A product manager who takes products from zero to users, and builds working versions himself with AI before asking anyone else to.</p>
+      <div class="gauges">
+        <figure class="g" style="--v:.78"><svg viewBox="0 0 60 36"><path class="trk" d="M6 32A24 24 0 0 1 54 32"/><path class="fil" d="M6 32A24 24 0 0 1 54 32" pathLength="1"/><path class="ndl" d="M30 32L30 12"/></svg><b>15K+</b><figcaption>monthly users in 6 months</figcaption></figure>
+        <figure class="g" style="--v:.62"><svg viewBox="0 0 60 36"><path class="trk" d="M6 32A24 24 0 0 1 54 32"/><path class="fil" d="M6 32A24 24 0 0 1 54 32" pathLength="1"/><path class="ndl" d="M30 32L30 12"/></svg><b>~$2B</b><figcaption>a month in transactions tracked</figcaption></figure>
+        <figure class="g" style="--v:.9"><svg viewBox="0 0 60 36"><path class="trk" d="M6 32A24 24 0 0 1 54 32"/><path class="fil" d="M6 32A24 24 0 0 1 54 32" pathLength="1"/><path class="ndl" d="M30 32L30 12"/></svg><b>100+</b><figcaption>essays published on Medium</figcaption></figure>
+      </div>
+      <p class="src">First two: Kubik Scan, Uditech's consumer product, 2024–25.</p>
+      <ul class="facts">
+        <li><b>Founding PM</b> at Uditech: consumer product from scratch, then B2B deals</li>
+        <li><b>Founder</b> of Saar Labs, a programmable-money venture for government schemes</li>
+        <li><b>Now</b> building PeakX, a fitness app with paying users</li>
+      </ul>
+      <a class="next" href="#kubik">Next: Mission 01, Kubik Scan</a>
+    </article>
+  </section>
+
+  <section class="stop" id="kubik" data-k="2" aria-label="02 Mission: Kubik Scan">
+    <article class="card mission" data-deco="stamp">
+      <span class="stamp ok">SHIPPED</span>
+      <p class="kick"><span class="px">02 MISSION 01</span> Work</p>
+      <h2>Kubik Scan</h2>
+      <p class="obj">Uditech Solutions · Founding Product Manager · Jul '24 – Jul '25</p>
+      <figure class="num"><b>15K</b><span>monthly active users within 6 months of launch</span><small>Kubik Scan, the consumer block explorer</small></figure>
+      <p>Built Uditech's consumer product from scratch, with features rivals lacked, then moved to B2B and led two customer conversions end to end.</p>
+      <div class="acts"><button type="button" data-dossier="kubik">Open dossier</button></div>
+      <a class="next" href="#peakx">Next: Mission 02, PeakX</a>
+    </article>
+  </section>
+
+  <section class="stop" id="peakx" data-k="3" aria-label="03 Mission: PeakX">
+    <article class="card mission" data-deco="stamp">
+      <span class="stamp live">IN FLIGHT</span>
+      <p class="kick"><span class="px">03 MISSION 02</span> Work</p>
+      <h2>PeakX</h2>
+      <p class="obj">Fitness and nutrition web app · built with a co-founder · 2026</p>
+      <figure class="num"><b>20+</b><span>active paying users in the first month</span><small>Pro plan at ₹199 a month, billed on Razorpay</small></figure>
+      <p>Meals logged by voice in Hindi or English, in Indian units, plus a plateau check and a Sunday "what to change" summary.</p>
+      <div class="acts"><button type="button" data-dossier="peakx">Open dossier</button><a href="https://peakx.live" target="_blank" rel="noopener">Visit peakx.live</a></div>
+      <a class="next" href="#saar">Next: Mission 03, Saar Labs</a>
+    </article>
+  </section>
+
+  <section class="stop" id="saar" data-k="4" aria-label="04 Mission: Saar Labs">
+    <article class="card mission" data-deco="stamp">
+      <span class="stamp rtb">RETURNED TO BASE</span>
+      <p class="kick"><span class="px">04 MISSION 03</span> Work</p>
+      <h2>Saar Labs</h2>
+      <p class="obj">Founder · B2G programmable money · Sep '25 – Apr '26, Pilani</p>
+      <figure class="num"><b>9</b><span>Rajasthan government schemes researched before building</span><small>Built with a 4-person engineering team over 8 months</small></figure>
+      <p>Scheme money that can only be spent where it was meant to go: by merchant, product type and time window, with anything else blocked or sent back.</p>
+      <div class="acts"><button type="button" data-dossier="saar">Open dossier</button></div>
+      <a class="next" href="#log">Next: the mission log</a>
+    </article>
+  </section>
+
+  <section class="stop" id="log" data-k="5" aria-label="05 Mission log">
+    <article class="card wide" data-deco="blips">
+      <p class="kick"><span class="px">05 MISSION LOG</span> More work</p>
+      <h2>Other sorties</h2>
+      <div class="chips" role="group" aria-label="Filter the log">
+        <button type="button" class="on" data-f="all">All</button><button type="button" data-f="live">Shipped</button><button type="button" data-f="comp">Competitions</button><button type="button" data-f="design">Design &amp; concepts</button>
+      </div>
+      <ul class="mlog">
+        <li data-t="comp"><b>SupeRR Selector S2</b><span>Rajasthan Royals analytics hackathon: a pressure rating for every IPL and T20I ball, built from win probability, momentum and ruin theory.</span><em>2026</em></li>
+        <li data-t="comp"><b>goSTOPS "Monsoon Mode"</b><span>July–September revenue strategy for a hostel chain, with a 6-property pilot. Ranked 3rd of 107 teams.</span><em>2026</em></li>
+        <li data-t="design"><b>Sentry</b><span>An AI layer over UPI apps that nudges you at the moment of payment. Clickable prototype for the BITSoM × Masai capstone.</span><em>2026</em></li>
+        <li data-t="live"><b>Concenza Labs</b><span>Co-built a developer tool with 5K+ downloads through GitHub and the Cosmos SDK docs; improved the UX of the staking and exchange apps.</span><em>'23–'24</em></li>
+        <li data-t="live"><b>TakeoffTreks</b><span>Co-founder. When Cloudbeds left India, built a replacement product for hotels; 16 paying properties, navigation efficiency up 42%.</span><em>'21–'22</em></li>
+        <li data-t="design"><b>TheHireHub.ai</b><span>Product design consultant on a chat-first, LLM-powered recruiter product.</span><em>'25–'26</em></li>
+        <li data-t="design"><b>Block explorer, rethought</b><span>Design study: making a crypto transaction readable at a glance.</span><em><a href="https://shivanand.framer.website" target="_blank" rel="noopener">Read</a></em></li>
+        <li data-t="design"><b>Paytm spend tracking</b><span>Design study: a redesign of how Paytm shows where your money went.</span><em><a href="https://shivanand.framer.website" target="_blank" rel="noopener">Read</a></em></li>
+      </ul>
+      <a class="next" href="#range">Next: the test range</a>
+    </article>
+  </section>
+
+  <section class="stop" id="range" data-k="6" aria-label="06 Test range">
+    <article class="card" data-deco="rings">
+      <p class="kick"><span class="px">06 TEST RANGE</span> Experiments</p>
+      <h2>Things I built with AI</h2>
+      <ul class="tlist">
+        <li><b>FLY</b><span>This site's game. No 3D engine: the islands are a column ray-caster over a height map, and every jet is a stack of voxels.</span><button type="button" data-play>Fly it</button></li>
+        <li><b>Signal</b><span>My own idea and build tracker: log ideas, rate them, track progress. Next.js, Supabase, Vercel.</span></li>
+        <li><b>Reel</b><span>Upload notes, slides or long videos and get a set of reels back, previewed in the browser.</span></li>
+        <li><b>Medium → X</b><span>Turns my best Medium essays into X threads for @shiv_explains, posted only after I approve each one.</span></li>
+      </ul>
+      <a class="next" href="#flightlog">Next: the flight log</a>
+    </article>
+  </section>
+
+  <section class="stop" id="flightlog" data-k="7" aria-label="07 Flight log">
+    <article class="card" data-deco="tape">
+      <p class="kick"><span class="px">07 FLIGHT LOG</span> Writing</p>
+      <h2>Notes from the cockpit</h2>
+      <figure class="num"><b>100+</b><span>essays on AI, design practice and attention economics</span><small>Published on Medium, including the Bootcamp publication</small></figure>
+      <dl class="stats"><div><dt>Impressions</dt><dd>50K+</dd></div><div><dt>Reads</dt><dd>5K+</dd></div><div><dt>Best essay</dt><dd>600+ reads</dd></div></dl>
+      <div class="acts"><a href="https://medium.com/@shivanandisshukla" target="_blank" rel="noopener">Read the log on Medium</a></div>
+      <a class="next" href="#pilot">Next: the pilot card</a>
+    </article>
+  </section>
+
+  <section class="stop" id="pilot" data-k="8" aria-label="08 Pilot card">
+    <article class="card pilot" data-deco="medals">
+      <p class="kick"><span class="px">08 PILOT CARD</span> About</p>
+      <h2>Shivanand Shukla</h2>
+      <p class="obj">Callsign SHIV · Hindi, English</p>
+      <dl class="spec">
+        <div><dt>Flight hours</dt><dd>3+ years in product, across consumer, enterprise and government</dd></div>
+        <div><dt>Training</dt><dd>PGP, Technology &amp; Business Management, Masters' Union (2026–), 25% scholarship · B.Tech CSE, IIIT Una (2019–23), President of the technical society</dd></div>
+        <div><dt>Bases</dt><dd>Grew up across five cities</dd></div>
+        <div><dt>Loadout</dt><dd>Claude, Cursor, Lovable, Google AI Studio, Framer, Supabase, Vercel</dd></div>
+        <div><dt>Medals</dt><dd>2× international blockchain hackathon medallist · 3rd of 107 teams, goSTOPS</dd></div>
+        <div><dt>Off duty</dt><dd>Fighter jets, drones, game dev, sports analytics, drums</dd></div>
+      </dl>
+      <a class="next" href="#comms">Next: comms</a>
+    </article>
+  </section>
+
+  <section class="stop" id="comms" data-k="9" aria-label="09 Comms">
+    <article class="card" data-deco="radio">
+      <p class="kick"><span class="px">09 COMMS</span> Contact</p>
+      <h2>Open a channel</h2>
+      <p class="lead">Looking for product, strategy and founder's office roles.</p>
+      <div class="chan">
+        <a href="mailto:shivanand.shukla2027@mastersunion.org"><span class="px">CH 1</span>shivanand.shukla2027@mastersunion.org</a>
+        <button type="button" id="copyMail">Copy</button>
+      </div>
+      <ul class="links">
+        <li><a href="https://www.linkedin.com/in/shivanand-shukla" target="_blank" rel="noopener"><span class="px">CH 2</span>LinkedIn</a></li>
+        <li><a href="https://github.com/XS-Shiv" target="_blank" rel="noopener"><span class="px">CH 3</span>GitHub</a></li>
+        <li><a href="https://medium.com/@shivanandisshukla" target="_blank" rel="noopener"><span class="px">CH 4</span>Medium</a></li>
+        <li><a href="https://shivanand.framer.website" target="_blank" rel="noopener"><span class="px">CH 5</span>Design portfolio</a></li>
+      </ul>
+      <a class="next" href="#landing">Next: landing</a>
+    </article>
+  </section>
+
+  <section class="stop" id="landing" data-k="10" aria-label="10 Landing">
+    <article class="card wide" data-deco="runway">
+      <p class="kick"><span class="px">10 LANDING</span> Index</p>
+      <h2>Wheels down.</h2>
+      <ol class="index">
+        <li><a href="#brief">Pre-flight brief</a></li>
+        <li><a href="#kubik">Kubik Scan</a> · 15K monthly users in 6 months</li>
+        <li><a href="#peakx">PeakX</a> · 20+ paying users in month one</li>
+        <li><a href="#saar">Saar Labs</a> · programmable money for government schemes</li>
+        <li><a href="#log">Mission log</a> · 8 more sorties</li>
+        <li><a href="#range">Test range</a> · things built with AI</li>
+        <li><a href="#flightlog">Flight log</a> · 100+ essays</li>
+        <li><a href="#pilot">Pilot card</a></li>
+        <li><a href="#comms">Comms</a> · shivanand.shukla2027@mastersunion.org</li>
+      </ol>
+      <p class="cred">Drawn live in your browser: the islands are a column ray-caster over a height map, every jet is a stack of voxels, and there is no 3D engine. Built by Shiv with Claude. Sound stays off until you turn it on.</p>
+      <div class="acts"><a href="#start" id="takeoff">Take off again</a><button type="button" data-play>Press start</button></div>
+    </article>
+  </section>
+</main>
+
+<!-- ============ dossier sheet ============ -->
+<aside id="sheet" hidden aria-modal="true" role="dialog" aria-labelledby="sheetTitle">
+  <div class="sh-in">
+    <button type="button" class="sh-x" aria-label="Close dossier">CLOSE ✕</button>
+    <div class="sh-body" id="sheetBody"></div>
+  </div>
+</aside>
+<template id="d-kubik">
+  <p class="kick"><span class="px">DOSSIER · MISSION 01</span> <span class="stamp ok sm">SHIPPED</span></p>
+  <h2 id="sheetTitle">Kubik Scan</h2>
+  <p class="obj">Uditech Solutions · Founding Product Manager, reporting to the CEO · Jul '24 – Jul '25</p>
+  <h3><span class="px">BRIEFING</span> The problem</h3>
+  <p>Uditech is a blockchain-data company that sells to consumers and businesses. It needed a consumer product people would use every month, and then a business product it could sell.</p>
+  <h3><span class="px">LOADOUT</span> Role and team</h3>
+  <p>Founding team member and product lead for the consumer product, Kubik Scan. Later moved to the B2B side and worked with partner teams on customisation, data and research.</p>
+  <h3><span class="px">FLIGHT PATH</span> Key decisions</h3>
+  <ul>
+    <li>Shipped features rival explorers lacked: hypothesis testing, A/B testing and consumer analysis.</li>
+    <li>Grew through community instead of ads: Telegram and Discord groups, referrals and community events.</li>
+    <li>Ran organic SEO that made Kubik Scan the 6th listing for block explorers within 3 months.</li>
+    <li>On the B2B side, led 2 customer conversions end to end across 5 engagements.</li>
+    <li>In the last months, built an internal AI agent on open-source base models with personalisation; it was being adapted into a sellable tool.</li>
+    <li>Fixed recurring latency and friction issues.</li>
+  </ul>
+  <h3><span class="px">DEBRIEF</span> Outcome</h3>
+  <dl class="stats"><div><dt>Monthly users</dt><dd>15K in 6 months</dd></div><div><dt>Volume tracked</dt><dd>~$2B a month</dd></div><div><dt>B2B</dt><dd>2 conversions</dd></div></dl>
+</template>
+<template id="d-peakx">
+  <p class="kick"><span class="px">DOSSIER · MISSION 02</span> <span class="stamp live sm">IN FLIGHT</span></p>
+  <h2 id="sheetTitle">PeakX</h2>
+  <p class="obj">Product and build, with a non-technical co-founder who sells · 2026 · <a href="https://peakx.live" target="_blank" rel="noopener">peakx.live</a></p>
+  <h3><span class="px">BRIEFING</span> The problem</h3>
+  <p>PeakX already ran the Lean60 programme and 1:1 coaching. It needed a technology layer for those clients that could also sell on its own as a subscription, and not be another copy of a gym tracker.</p>
+  <h3><span class="px">LOADOUT</span> Role and tools</h3>
+  <p>Product decisions and the build: the web app is deployed on Vercel, and its new UI is being designed in Google Stitch and built with Claude Code.</p>
+  <h3><span class="px">FLIGHT PATH</span> Key decisions</h3>
+  <ul>
+    <li>Web first, and self-sufficient on the web rather than a companion to a phone app.</li>
+    <li>Meals logged by voice in Hindi or English, in Indian units; the app asks for the quantity when it isn't said.</li>
+    <li>A plateau check and a Sunday "what to change" summary, instead of more charts.</li>
+    <li>Recipes in both the free and Pro plans, because the co-founder found they sell the product.</li>
+    <li>Pro at ₹199 a month on Razorpay; the first 5 early-bird seats at ₹99 sold out through the founders' own network.</li>
+  </ul>
+  <h3><span class="px">DEBRIEF</span> Outcome so far</h3>
+  <dl class="stats"><div><dt>Paying users</dt><dd>20+ in month one</dd></div><div><dt>Target by 31 Dec</dt><dd>100 sign-ups, 25 paying</dd></div><div><dt>Status</dt><dd>Live</dd></div></dl>
+</template>
+<template id="d-saar">
+  <p class="kick"><span class="px">DOSSIER · MISSION 03</span> <span class="stamp rtb sm">RETURNED TO BASE</span></p>
+  <h2 id="sheetTitle">Saar Labs</h2>
+  <p class="obj">Solo founder · B2G programmable money · Sep '25 – Apr '26, Pilani</p>
+  <h3><span class="px">BRIEFING</span> The problem</h3>
+  <p>Government schemes pay money directly to beneficiaries, and that money can end up spent on things the scheme never meant to pay for.</p>
+  <h3><span class="px">LOADOUT</span> Role and team</h3>
+  <p>Researched the idea and backed it with trend data, recruited a 4-person engineering team to build the MVP, and ran the venture for 8 months on my own money.</p>
+  <h3><span class="px">FLIGHT PATH</span> Key decisions</h3>
+  <ul>
+    <li>Restrict scheme funds to their intended use by merchant, product type and time window.</li>
+    <li>Block non-compliant spending, or return it to the government automatically.</li>
+    <li>Ground the design in 9 Rajasthan schemes, from Palanhar and Rajshri to the Ekal Nari and Specially Abled Samman pensions.</li>
+    <li>Applied for incubation and early-stage funding.</li>
+  </ul>
+  <h3><span class="px">DEBRIEF</span> Outcome</h3>
+  <p>The MVP was built but the venture was not incubated, never registered, and was wound down when I accepted my MBA offer.</p>
+</template>
+
+<!-- ============ debrief after a sortie ============ -->
+<div id="debrief" hidden role="dialog" aria-labelledby="dbT">
+  <div class="db-in">
+    <p class="kick"><span class="px">DEBRIEF</span></p>
+    <h2 id="dbT">Pilot recovered.</h2>
+    <dl class="stats"><div><dt>Kills</dt><dd id="dbK">0</dd></div><div><dt>Wave</dt><dd id="dbW">1</dd></div><div><dt>Best</dt><dd id="dbB">0</dd></div></dl>
+    <div class="acts"><button type="button" id="dbWork">See what I build when I'm not dogfighting</button><button type="button" id="dbAgain">Fly again</button><button type="button" id="dbClose">Close</button></div>
+  </div>
+</div>
+
+<!-- ============ the game (play mode only) ============ -->
+<div id="game">
+  <div id="tl" class="hud hide"><span class="lbl">WAVE</span> <b id="wave">1</b> &nbsp;<span class="lbl">KILLS</span> <b id="kills">00</b> &nbsp;<span class="lbl">LIVES</span> <b id="lives">∞</b><br><span class="lbl">HULL</span> <span id="hull"></span></div>
+  <div id="bl" class="hud hide"><span class="lbl">GUN</span> <span id="ammo"></span><br><span class="lbl">MSL</span> <span id="msl"></span> &nbsp;<span class="lbl">FLR</span> <span id="flr"></span></div>
+  <div id="tr"><button id="ejectBtn" class="hide" title="Eject and return to the site">EJECT</button><button id="hangarBtn" class="hide" title="Back to hangar (B)">HANGAR</button><button id="sndBtn" title="Sound (N)">SOUND</button><button id="helpBtn" title="Controls (H)">HELP</button></div>
+  <div id="warn">MISSILE! PRESS F</div>
+  <div id="pull">PULL UP</div>
+  <div id="msg"></div>
+  <div id="stick"><i></i></div>
+  <div id="hangar">
+    <div class="card">
+      <h1>FLY</h1>
+      <div class="jrow">
+        <button id="prev" aria-label="Previous jet">&lt;</button>
+        <div class="nm"><div id="jname">F-22 RAPTOR</div><div id="jsub">USA</div><div id="jidx">1 / 7</div></div>
+        <button id="next" aria-label="Next jet">&gt;</button>
+      </div>
+      <div id="stats"></div>
+      <div id="special"></div>
+      <div id="loadout"></div>
+      <div class="diff"><button data-d="easy">EASY</button><button data-d="normal">NORMAL</button><button data-d="ace">ACE</button></div>
+      <button id="go">FLY &gt;</button>
+      <button id="exitBtn" type="button">&lt; BACK TO THE SITE</button>
+      <div class="hint">&lt; &gt; pick jet · ENTER fly · ESC site</div>
+    </div>
+  </div>
+  <div id="help"><div class="box">
+    <div><h3>FLYING</h3><span>ARROWS / WASD</span> fly (up climbs)<br><span>MOUSE</span> point to steer<br><span>SHIFT</span> afterburner<br><span>Q / E</span> barrel roll (dodges fire)<br><span>I</span> invert climb · <span>P</span> pause<br><span>N</span> sound · <span>B</span> back to hangar</div>
+    <div><h3>YOUR WEAPONS</h3><span>SPACE / CLICK / Z</span> cannon<br><span>M / RIGHT-CLICK</span> heat-seeking missile: keep a bandit in front until the box turns green<br><span>F</span> flares: break an incoming missile's lock<br>Ammo reloads by itself. <span>R</span> reloads early.</div>
+    <div><h3>ENEMIES</h3><span>BANDIT</span> cannon + one heat-seeker at a time<br><span>ACE</span> (later waves) black and red, twice the armour, fires missiles more often<br>Red marks show where they are. The arrows say if they are above or below you.</div>
+    <div><h3>STAYING ALIVE</h3>The bar on the right is your height above the ground; red = too low.<br>On EASY your hull repairs itself and you can't crash.<br><span>EJECT</span> ends the sortie and takes you back to the site.</div>
+    <div class="close">PRESS ANY KEY OR CLICK TO CLOSE</div>
+  </div></div>
+  <div id="touch">
+    <div class="row"><button id="tFlr">FLR</button><button id="tMsl">MSL</button></div>
+    <div class="row"><button id="tRoll">ROLL</button><button id="tBoost">BOOST</button></div>
+    <div class="row"><button id="tGun" class="big">GUN</button></div>
+  </div>
+</div>
