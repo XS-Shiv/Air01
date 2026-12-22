@@ -1,6 +1,8 @@
 """Pull the FLY v2 engine out of the standalone game and patch it for the site."""
 import re, sys
-src = open('/home/claude/fly/index.html').read()
+import os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+src = open(os.path.join(ROOT, 'game', 'index.html')).read()
 js = src.split("<script>\n'use strict';", 1)[1].split('</script>')[0]
 # drop the standalone frame loop and boot; the site supplies its own
 js = js.split('let gframe = 0;')[0]
@@ -41,5 +43,5 @@ sub("""    sx = Math.sin(S.time * 0.17) * 0.35 + Math.sin(S.time * 0.05) * 0.25;
 sub("  msgEl.style.opacity = 0; renderHangar();\n}", "  msgEl.style.opacity = 0; renderHangar();\n  if (window.SITE && SITE.onHangar) SITE.onHangar();\n}")
 sub("function render(dt) {\n  setupCamera(dt);", "function render(dt, noCam) {\n  if (!noCam) setupCamera(dt);")
 sub("function toggleSound() { AU.on = !AU.on;", "function toggleSound() { AU.on = !AU.on; if (window.SITE && SITE.onSound) SITE.onSound();")
-open('site/src/engine.js', 'w').write("'use strict';\n/* FLY engine, extracted from the standalone game by tools/extract_engine.py */\n" + js.strip() + '\n')
+open(os.path.join(ROOT, 'site', 'src', 'engine.js'), 'w').write("'use strict';\n/* FLY engine, extracted from the standalone game by tools/extract_engine.py */\n" + js.strip() + '\n')
 print('engine lines:', js.count('\n'))

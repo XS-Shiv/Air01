@@ -1,7 +1,10 @@
 import asyncio
+import os
 from playwright.async_api import async_playwright
-OUT = '/home/claude/fly-portfolio/test/shots/'
-URL = 'file:///home/claude/fly-portfolio/site/index.html'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.makedirs(os.path.join(ROOT, 'test', 'shots'), exist_ok=True)
+OUT = os.path.join(ROOT, 'test', 'shots') + '/'
+URL = 'file://' + os.path.join(ROOT, 'site', 'index.html')
 async def wait_mode(pg, m, limit=15000):
     for _ in range(limit // 100):
         if await pg.evaluate('()=>SITE.mode') == m: return True

@@ -303,9 +303,8 @@
 
 <!-- ============ the game (play mode only) ============ -->
 <div id="game">
-  <div id="tl" class="hud hide"><span class="lbl">WAVE</span> <b id="wave">1</b> &nbsp;<span class="lbl">KILLS</span> <b id="kills">00</b> &nbsp;<span class="lbl">LIVES</span> <b id="lives">∞</b><br><span class="lbl">HULL</span> <span id="hull"></span></div>
-  <div id="bl" class="hud hide"><span class="lbl">GUN</span> <span id="ammo"></span><br><span class="lbl">MSL</span> <span id="msl"></span> &nbsp;<span class="lbl">FLR</span> <span id="flr"></span></div>
-  <div id="tr"><button id="ejectBtn" class="hide" title="Eject and return to the site">EJECT</button><button id="hangarBtn" class="hide" title="Back to hangar (B)">HANGAR</button><button id="sndBtn" title="Sound (N)">SOUND</button><button id="helpBtn" title="Controls (H)">HELP</button></div>
+  <div id="hint" class="hide"><span class="keys">mouse steer &nbsp; click fire &nbsp; hold shift afterburner &nbsp; right click / M missile &nbsp; F flares &nbsp; Q/E roll &nbsp; V view &nbsp; N sound</span><span class="stats"><span id="tl" class="hud hide"><span class="lbl">WAVE</span> <b id="wave">1</b> &nbsp;<span class="lbl">KILLS</span> <b id="kills">00</b> &nbsp;<span class="lbl">LIVES</span> <b id="lives">∞</b> &nbsp;<span class="lbl">HULL</span> <span id="hull"></span> &nbsp;</span><span id="bl" class="hud hide"><span class="lbl">GUN</span> <span id="ammo"></span> &nbsp;<span class="lbl">MSL</span> <span id="msl"></span> &nbsp;<span class="lbl">FLR</span> <span id="flr"></span> &nbsp;<span class="lbl">VIEW</span> <b id="vnum">1</b></span></span></div>
+  <div id="tr"><button id="viewBtn" class="hide" title="Change view (V)">VIEW</button><button id="ejectBtn" class="hide" title="Eject and return to the site">EJECT</button><button id="hangarBtn" class="hide" title="Back to hangar (B)">HANGAR</button><button id="sndBtn" title="Sound (N)">SOUND</button><button id="helpBtn" title="Controls (H)">HELP</button></div>
   <div id="warn">MISSILE! PRESS F</div>
   <div id="pull">PULL UP</div>
   <div id="msg"></div>
@@ -328,7 +327,7 @@
     </div>
   </div>
   <div id="help"><div class="box">
-    <div><h3>FLYING</h3><span>ARROWS / WASD</span> fly (up climbs)<br><span>MOUSE</span> point to steer<br><span>SHIFT</span> afterburner<br><span>Q / E</span> barrel roll (dodges fire)<br><span>I</span> invert climb · <span>P</span> pause<br><span>N</span> sound · <span>B</span> back to hangar</div>
+    <div><h3>FLYING</h3><span>ARROWS / WASD</span> fly (up climbs)<br><span>MOUSE</span> point to steer<br><span>SHIFT</span> afterburner<br><span>Q / E</span> barrel roll (dodges fire)<br><span>V</span> view: chase, cockpit, top<br><span>I</span> invert climb · <span>P</span> pause<br><span>N</span> sound · <span>B</span> back to hangar</div>
     <div><h3>YOUR WEAPONS</h3><span>SPACE / CLICK / Z</span> cannon<br><span>M / RIGHT-CLICK</span> heat-seeking missile: keep a bandit in front until the box turns green<br><span>F</span> flares: break an incoming missile's lock<br>Ammo reloads by itself. <span>R</span> reloads early.</div>
     <div><h3>ENEMIES</h3><span>BANDIT</span> cannon + one heat-seeker at a time<br><span>ACE</span> (later waves) black and red, twice the armour, fires missiles more often<br>Red marks show where they are. The arrows say if they are above or below you.</div>
     <div><h3>STAYING ALIVE</h3>The bar on the right is your height above the ground; red = too low.<br>On EASY your hull repairs itself and you can't crash.<br><span>EJECT</span> ends the sortie and takes you back to the site.</div>

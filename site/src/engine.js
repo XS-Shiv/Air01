@@ -37,7 +37,7 @@ const JETS = [
     geo: { L: 44, w: 4, flat: .7, nose: .2, tailT: .1, tailW: 4.4, eng: 2, ex: 2.2, nr: 1.5,
       wings: [{ rf: .56, rb: .13, tf: .3, tb: .2, span: 15 }], tail: { rf: .16, rb: 0, tf: .08, tb: 0, span: 9 }, canard: null,
       fins: { n: 2, x: 3, cant: .45, rb: .05, rf: .28, tb: .04, tf: .15, h: 8 }, canopy: { c: .74, len: .17, w: 1.7 }, intake: 'side' },
-    paint: { base: 0x7f8892, camo: [0x717984], pattern: 'blotch', belly: 0x8f97a1, radome: 0x6a717a, canopy: 0xd0a040, accent: 0x5c636c, ins: 'us' } },
+    paint: { base: 0xbcc1ca, camo: [0x6e7483, 0x8f95a3], pattern: 'splinter', belly: 0xd9dce2, radome: 0x6a7080, canopy: 0xd6a23a, accent: 0xdc4a2c, ins: 'us' } },
   { id: 'f35', name: 'F-35 LIGHTNING II', origin: 'USA', role: 'STEALTH MULTIROLE', lenM: 15.7,
     st: { speed: 7, agility: 6, armor: 8, fire: 7, missiles: 10 }, ammo: 360, mslN: 8, flares: 8,
     gun: 'GAU-22/A 25MM', msl: 'AIM-9X SIDEWINDER', special: 'sensor', specialText: 'SENSOR FUSION - FASTEST AND LONGEST-RANGE MISSILE LOCK OF ANY JET.',
@@ -280,52 +280,78 @@ function* genWorldGen(seed) {
     if (h < 1.6) { HQ[i] = 1; TI[i] = 0; } else { const t = Math.floor(h / TER); HQ[i] = 1 + t * TER + 1.2; TI[i] = t + 1; }
   }
   HMAP.set(HQ);
+  // autumn sunset palette: olive fields, purple-grey granite, pink-tan shores, teal-to-navy sea
   const C = {
-    sand: hex(0xe6d39a), sand2: hex(0xd8c283),
-    g: [hex(0x7ccf4a), hex(0x63bb3a), hex(0x52a933)],
-    rock: [hex(0xa29d92), hex(0x8f897f)], rockD: hex(0x77726a), snow: hex(0xeef3f6), snow2: hex(0xd8e2ea),
-    surf: hex(0xeef8fc), sh1: hex(0x5cc3de), sh2: hex(0x43a5d8), sea1: hex(0x2f86ca), sea2: hex(0x236db8), deep: hex(0x1b57a2), cap: hex(0xe2f3fb),
+    sand: hex(0xd8b39c), sand2: hex(0xc9a18f), rim: hex(0xead2b8),
+    g: [hex(0x8e8b51), hex(0x7d7c49), hex(0x9c975a)], field: [hex(0xcdbd77), hex(0xbcae69)], gD: hex(0x5f6646),
+    rock: [hex(0x7e769d), hex(0x6d658f)], rockD: hex(0x514a72), snow: hex(0xf4eff6), snow2: hex(0xdcd2e8),
+    surf: hex(0xf4f2e8), sh1: hex(0x72d2c6), sh2: hex(0x45b0bb), sea1: hex(0x2f83af), sea2: hex(0x25639f), deep: hex(0x1d4785), deep2: hex(0x183a73), cap: hex(0xf2f6f8),
   };
   for (let y = 0; y < MS; y++) { if ((y & 63) === 0) yield 0.62 + 0.2 * y / MS; for (let x = 0; x < MS; x++) {
     const i = y * MS + x, n = N[i], hq = HQ[i];
     let col;
     if (hq === 0) {
       SEA[i] = 1;
-      const d = (th - n) / (th - bot);
-      if (d < 0.018) { col = C.surf; WCAP[i] = r() < 0.5 ? C.sh1 : C.sh2; }
-      else if (d < 0.05) col = C.sh1;
-      else if (d < 0.1) col = C.sh2;
-      else if (d < 0.22) col = C.sea1;
-      else col = C.sea2;
-      if (d > 0.14 && N2[i] > 0.6) col = C.deep;
-      if (d >= 0.05 && r() < 0.0075) { WCAP[i] = col; col = C.cap; }
+      const d = (th - n) / (th - bot), p = N2[i];
+      if (d < 0.016) { col = C.surf; WCAP[i] = r() < 0.5 ? C.sh1 : C.rim; }
+      else if (d < 0.045) col = C.sh1;
+      else if (d < 0.09) col = C.sh2;
+      else if (d < 0.17) col = p > 0.55 ? C.sea2 : C.sea1;
+      else col = p > 0.62 ? C.deep2 : p > 0.5 ? C.deep : p < 0.36 ? C.sea1 : C.sea2;
     } else {
-      const ti = TI[i];
+      const ti = TI[i], p = N2[i];
       if (hq <= 1) col = r() < 0.5 ? C.sand : C.sand2;
-      else if (hq < 33) { col = C.g[(ti + (N2[i] > 0.55 ? 1 : 0)) % 3]; if (r() < 0.02) col = shade(col, 0.82); }
+      else if (hq < 9) col = p > 0.6 ? C.field[ti & 1] : p < 0.4 ? C.gD : C.g[ti % 3];
+      else if (hq < 33) { col = p < 0.42 ? C.gD : C.g[(ti + (p > 0.55 ? 1 : 0)) % 3]; if (r() < 0.02) col = shade(col, 0.86); }
       else if (hq < 46) { col = C.rock[ti % 2]; if (r() < 0.06) col = C.rockD; }
       else col = r() < 0.7 ? C.snow : C.snow2;
       const se = HQ[(((y + 1) & MM) * MS) + ((x + 1) & MM)], nw = HQ[(((y - 1) & MM) * MS) + ((x - 1) & MM)];
-      if (hq > se + 0.1) col = shade(col, 0.72);
+      if (hq > se + 0.1) col = shade(col, hq >= 33 ? 0.66 : 0.74);
       else if (hq > nw + 0.1) col = shade(col, 1.12);
     }
     CMAP[i] = col;
   } }
   yield 0.84;
-  // trees: 2x2 voxel clumps on grass, denser in forests
+  // whitecaps: short white dashes on open water
+  for (let k = 0; k < 9000; k++) {
+    const x = r() * MS | 0, y = r() * MS | 0, i = y * MS + x;
+    if (!SEA[i] || (th - N[i]) / (th - bot) < 0.06) continue;
+    const len = 2 + (r() * 3 | 0);
+    for (let q = 0; q < len; q++) { const j = y * MS + ((x + q) & MM); if (!SEA[j]) break; WCAP[j] = CMAP[j]; CMAP[j] = C.cap; }
+  }
+  // trees: round autumn canopies (orange, red, crimson, gold) with dark conifers between, lit from the upper left
   const rt = rng(seed + 99), ix = (x, y) => ((y & MM) * MS) + (x & MM);
-  const TREE = [hex(0x5fb543), hex(0x3f9431), hex(0x3f9431), hex(0x2c7226)];
-  const occupied = new Uint8Array(MS * MS);
-  for (let k = 0; k < 60000; k++) {
+  const TREES = [
+    [0xf8b850, 0xef8c2e, 0xc8661f, 0x8e441a],
+    [0xf6844a, 0xdf5a32, 0xb53f27, 0x7e2b1f],
+    [0xe0644a, 0xbc3c33, 0x902b2b, 0x5f2024],
+    [0xf9dc74, 0xf1ba42, 0xca902c, 0x8b5f22],
+    [0x5a8462, 0x3d624b, 0x2d4a3a, 0x1f3329],
+  ].map(a => a.map(hex));
+  const occupied = new Uint8Array(MS * MS), shadowed = new Uint8Array(MS * MS);
+  for (let k = 0; k < 56000; k++) {
     const x = rt() * MS | 0, y = rt() * MS | 0, i = ix(x, y), h0 = HQ[i];
-    if (h0 < 2 || h0 > 30) continue;
-    if (rt() > (N2[i] > 0.52 ? 0.9 : 0.12)) continue;
-    let ok = true;
-    for (let dy = -1; dy <= 2 && ok; dy++) for (let dx = -1; dx <= 2; dx++) { const j = ix(x + dx, y + dy); if (HQ[j] !== h0 || occupied[j]) { ok = false; break; } }
-    if (!ok) continue;
-    const th2 = h0 + 1.8 + rt() * 1.6;
-    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([dx, dy], q) => { const j = ix(x + dx, y + dy); HMAP[j] = th2; CMAP[j] = TREE[q]; occupied[j] = 1; });
-    for (const [dx, dy] of [[2, 1], [1, 2], [2, 2]]) { const j = ix(x + dx, y + dy); if (!occupied[j]) CMAP[j] = shade(CMAP[j], 0.72); }
+    if (h0 < 2 || h0 > 32) continue;
+    const forest = N2[i];
+    if (rt() > (forest > 0.5 ? 0.95 : forest > 0.42 ? 0.3 : 0.05)) continue;
+    const rad = 1.6 + rt() * 2.7, R0 = Math.ceil(rad);
+    const q = N2[ix(x * 2 + 311, y * 2 + 733)] + (rt() - 0.5) * 0.3;
+    const T = TREES[rt() < 0.13 ? 4 : q < 0.42 ? 2 : q < 0.5 ? 1 : q < 0.6 ? 0 : 3];
+    for (let dy = -R0; dy <= R0; dy++) for (let dx = -R0; dx <= R0; dx++) {
+      const u = dx / rad, v = dy / rad, d2 = u * u + v * v; if (d2 > 1) continue;
+      const j = ix(x + dx, y + dy); if (SEA[j] || Math.abs(HQ[j] - h0) > 1.5) continue;
+      const w = Math.sqrt(1 - d2), hh = h0 + 1.2 + rad * 0.9 * w;
+      if (hh <= HMAP[j]) continue;
+      HMAP[j] = hh;
+      const l = -0.55 * u - 0.55 * v + 0.6 * w;
+      CMAP[j] = T[l > 0.62 ? 0 : l > 0.25 ? 1 : l > -0.12 ? 2 : 3];
+      occupied[j] = 1;
+    }
+    for (let dy = -R0; dy <= R0 + 2; dy++) for (let dx = -R0; dx <= R0 + 2; dx++) {
+      const u = (dx - 1.6) / rad, v = (dy - 1.6) / rad; if (u * u + v * v > 1) continue;
+      const j = ix(x + dx, y + dy); if (occupied[j] || SEA[j] || shadowed[j]) continue;
+      shadowed[j] = 1; CMAP[j] = shade(CMAP[j], 0.66);
+    }
   }
   yield 0.94;
   // villages: red roofs on low flat land
@@ -372,7 +398,7 @@ function genClouds() {
     }
   }
 }
-const CL = [hex(0xffffff), hex(0xeef3f9), hex(0xd2deee), hex(0xb2c4de)];
+const CL = [hex(0xfff6ea), hex(0xf4e2da), hex(0xcbb6d2), hex(0x9e8fbe)];
 
 /* ---------------- render buffers ---------------- */
 const cv = $('c'), ctx = cv.getContext('2d');
@@ -380,7 +406,7 @@ const low = document.createElement('canvas'), lctx = low.getContext('2d');
 let PX = 3, BW = 0, BH = 0, BUF, DEP, MASK, SMASK, IMG, F = 300;
 function resize() {
   const w = innerWidth, h = innerHeight;
-  PX = clamp(Math.round(h / 290), 2, 5);
+  PX = clamp(Math.round(h / 380), 2, 5);
   BW = Math.ceil(w / PX); BH = Math.ceil(h / PX);
   cv.width = w; cv.height = h; low.width = BW; low.height = BH;
   BUF = new Uint32Array(BW * BH); DEP = new Float32Array(BW * BH);
@@ -390,7 +416,7 @@ function resize() {
   ctx.imageSmoothingEnabled = false; lctx.imageSmoothingEnabled = false;
 }
 const SKY = (() => {
-  const stops = [[0, 0xe1f1f7], [0.18, 0xc0e0f0], [0.45, 0x93c6e6], [1, 0x5b9bd6]], out = [];
+  const stops = [[0, 0xfbe2b6], [0.08, 0xf5cba0], [0.2, 0xe5ada2], [0.38, 0xbe95b2], [0.62, 0x9282b2], [1, 0x6d62a0]], out = [];
   for (let i = 0; i <= 16; i++) {
     const t = i / 16; let k = 0; while (k < stops.length - 2 && t > stops[k + 1][0]) k++;
     const [t0, c0] = stops[k], [t1, c1] = stops[k + 1];
@@ -398,14 +424,38 @@ const SKY = (() => {
   }
   return out;
 })();
-const HAZE = hex(0xd9edf5), GLINT = hex(0xfff6d2), GLINT2 = hex(0xbfe6f5);
-const SUN_AZ = 2.35, SUN_EL = 0.42;
+const HAZE = hex(0xdcb7b6), GLINT = hex(0xfff3d6), GLINT2 = hex(0xffd8a8);
+const SUN_AZ = 2.35, SUN_EL = 0.2;
+// long sunset cloud streaks: azimuth (1024) x elevation (256) strip texture; low bit 7 = lit underside
+const STREAK = (() => {
+  const t = new Uint8Array(1024 * 256), r = rng(4242);
+  for (let s = 0; s < 46; s++) {
+    const e0 = Math.pow(r(), 1.6) * 190 + 6, th = 1.5 + r() * 5 * (0.4 + e0 / 190), str = 0.45 + r() * 0.55;
+    const k = 1 + (r() * 3 | 0), ph = r() * TAU, k2 = 3 + (r() * 5 | 0), ph2 = r() * TAU;
+    for (let a = 0; a < 1024; a++) {
+      const az = a / 1024 * TAU, amp = Math.max(0, Math.sin(az * k + ph) * 0.8 + Math.sin(az * k2 + ph2) * 0.35) * str;
+      if (amp <= 0.05) continue;
+      const ec = e0 + Math.sin(az * 2 + ph) * 4, thick = th * (0.6 + amp * 0.6);
+      for (let e = Math.floor(ec - thick); e <= Math.ceil(ec + thick); e++) {
+        if (e < 0 || e > 255) continue;
+        const o = (e - ec) / thick, f = 1 - o * o; if (f <= 0) continue;
+        const v = Math.min(127, Math.round(f * amp * 127)), idx = a * 256 + e;
+        if (v > (t[idx] & 127)) t[idx] = v | (o < 0.15 ? 128 : 0);
+      }
+    }
+  }
+  return t;
+})();
+const STK_LIT = Array.from({ length: 9 }, (_, i) => mix(hex(0xffe3c2), hex(0xc6b0dc), i / 8));
+const STK_SH = Array.from({ length: 9 }, (_, i) => mix(hex(0xb68eaa), hex(0x6f639f), i / 8));
 const SUN = (() => { const v = [-0.45, 0.35, 0.82]; const l = Math.hypot(...v); return v.map(a => a / l); })();
 
 /* ---------------- camera ---------------- */
 const cam = { x: 0, y: 0, z: 0, yaw: 0, fx: 1, fy: 0, rx: 0, ry: -1, horizon: 0, shear: 0, F: 300, cx: 0 };
 const P = { x: 0, y: 0, z: 0, s: 0 };
+let TOPV = false, TOPK = 3;
 function project(wx, wy, wz) {
+  if (TOPV) { const k = TOPK * (1 + wz * 0.0035); P.x = BW * 0.5 + wrapD(wx - cam.x) * k; P.y = BH * 0.5 - wrapD(wy - cam.y) * k; P.z = 600 - wz; P.s = k; return true; }
   const dx = wrapD(wx - cam.x), dy = wrapD(wy - cam.y);
   const fz = dx * cam.fx + dy * cam.fy; if (fz < 0.4) return false;
   const s = cam.F / fz;
@@ -415,12 +465,31 @@ function project(wx, wy, wz) {
 }
 
 /* ---------------- terrain renderer ---------------- */
+const viewNow = () => (S.title || !player.alive) ? 0 : S.view;
+function cycleView() {
+  if (S.title) return;
+  S.view = (S.view + 1) % 3; S.hud = '';
+  showMsg(['CHASE VIEW', 'COCKPIT VIEW', 'TOP VIEW'][S.view], 0.9);
+}
+// top view: the colour map read straight down, north (+y) up, with the jet in the middle
+function renderTop() {
+  const W = BW, H = BH, k = TOPK, cx = cam.x + 8192, cy = cam.y + 8192, sh = shimmer | 0;
+  for (let y = 0; y < H; y++) {
+    const row = ((((cy - (y - H * 0.5) / k) | 0) & MM) << 10);
+    for (let x = 0; x < W; x++) {
+      const idx = row | (((cx + (x - W * 0.5) / k) | 0) & MM), i = y * W + x;
+      let col = CMAP[idx]; const w = WCAP[idx];
+      if (w !== 0 && (((idx * 2654435761) >>> 0) + sh * 977) % 5 < 2) col = w;
+      BUF[i] = col; DEP[i] = 600 - HMAP[idx];
+    }
+  }
+}
 let shimmer = 0;
 function renderVoxel() {
   const W = BW, H = BH, buf = BUF, dep = DEP, hm = HMAP, cm = CMAP, wc = WCAP, sea = SEA;
   const fx = cam.fx, fy = cam.fy, rx = cam.rx, ry = cam.ry, Fc = cam.F, cz = cam.z, ccx = cam.cx;
   const camx = cam.x + 8192, camy = cam.y + 8192;
-  const fogA = 230, fogB = 880, MAXZ = 900, sh = shimmer | 0;
+  const fogA = 200, fogB = 840, MAXZ = 900, sh = shimmer | 0;
   for (let x = 0; x < W; x++) {
     const k = (x - ccx) / Fc, dx = fx + rx * k, dy = fy + ry * k;
     const hz = cam.horizon + (x - ccx) * cam.shear;
@@ -447,12 +516,17 @@ function renderVoxel() {
       }
       z += 0.02 + z * 0.0155;
     }
-    const span = H * 0.95;
+    const span = H * 0.95, aOff = ((((colAz / TAU) % 1 + 1) % 1) * 1024 & 1023) * 256;
     for (let y = 0; y < ytop; y++) {
       const i = y * W + x, t = (hz - y) / span;
       let col;
       if (t <= 0) col = HAZE;
-      else { const q = Math.min(16, t * 16), b = q | 0; col = SKY[Math.min(16, BAYER4[(x & 3) | ((y & 3) << 2)] < (q - b) ? b + 1 : b)]; }
+      else {
+        const bb = BAYER4[(x & 3) | ((y & 3) << 2)], q = Math.min(16, t * 16), b = q | 0;
+        col = SKY[Math.min(16, bb < (q - b) ? b + 1 : b)];
+        const ei = ((hz - y) / Fc * 200) | 0;
+        if (ei < 256) { const sv = STREAK[aOff + ei]; if (sv && bb * 127 < (sv & 127)) { const g = Math.min(8, ei >> 5); col = sv & 128 ? STK_LIT[g] : STK_SH[g]; } }
+      }
       buf[i] = col; dep[i] = 1e9;
     }
   }
@@ -461,10 +535,10 @@ function drawSun() {
   const rel = angDiff(SUN_AZ, cam.yaw);
   if (Math.cos(rel) < 0.2) return;
   const sx = cam.cx + Math.tan(rel) * cam.F, sy = cam.horizon + (sx - cam.cx) * cam.shear - Math.tan(SUN_EL) * cam.F;
-  const r0 = Math.max(4, BW * 0.02), rMax = r0 * 3.2;
+  const r0 = Math.max(5, BW * 0.032), rMax = r0 * 3.4;
   const x0 = Math.max(0, Math.floor(sx - rMax)), x1 = Math.min(BW - 1, Math.ceil(sx + rMax));
   const y0 = Math.max(0, Math.floor(sy - rMax)), y1 = Math.min(BH - 1, Math.ceil(sy + rMax));
-  const core = hex(0xfffdf0), ring = hex(0xfff3c4);
+  const core = hex(0xfff8e8), ring = hex(0xffe8bf);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const i = y * BW + x; if (DEP[i] < 1e8) continue;
     const d = Math.hypot(x + 0.5 - sx, y + 0.5 - sy), b = BAYER4[(x & 3) | ((y & 3) << 2)];
@@ -526,7 +600,7 @@ function basis(j) {
 const local = (j, B, p) => ({ x: j.x + B.Rx * p.x + B.Fx * p.y + B.Ux * p.z, y: j.y + B.Ry * p.x + B.Fy * p.y + B.Uy * p.z, z: j.z + B.Rz * p.x + B.Fz * p.y + B.Uz * p.z });
 
 /* ---------------- state ---------------- */
-const S = {
+const S = { view: 0,
   title: true, paused: false, help: false, time: 0, kills: 0, best: 0, hull: 6, ammo: 300, msl: 6, flares: 8, flareCd: 0, flareRegen: 0,
   reloadGun: 0, reloadMsl: 0, dead: false, deadT: 0, slow: 0, shake: 0, flash: 0, invert: false, lastHit: -99,
   lockTarget: null, lockT: 0, locked: false, msgT: 0, camYaw: 0, warnT: 0, hud: '', jet: 0, diff: 'easy',
@@ -637,7 +711,7 @@ function start() {
   if (!S.title) return;
   audioInit();
   S.title = false; S.paused = false; S.gameOver = false; S.dead = false; pilot = null;
-  $('hangar').classList.add('hide'); $('tl').classList.remove('hide'); $('bl').classList.remove('hide'); $('hangarBtn').classList.remove('hide');
+  $('hangar').classList.add('hide'); $('tl').classList.remove('hide'); $('bl').classList.remove('hide'); $('hangarBtn').classList.remove('hide'); $('viewBtn').classList.remove('hide'); $('hint').classList.remove('hide');
   if (isTouch) $('touch').style.display = 'flex';
   applyJet(); S.kills = 0; S.lives = D().lives; S.hud = '';
   bullets.length = missiles.length = 0;
@@ -648,7 +722,7 @@ function start() {
 function toHangar() {
   S.title = true; S.paused = false; S.dead = false; pilot = null; enemies.length = 0; bullets.length = 0; missiles.length = 0;
   if (!player.alive) resetPlayer(player.x, player.y, player.yaw);
-  $('hangar').classList.remove('hide'); $('tl').classList.add('hide'); $('bl').classList.add('hide'); $('hangarBtn').classList.add('hide');
+  $('hangar').classList.remove('hide'); $('tl').classList.add('hide'); $('bl').classList.add('hide'); $('hangarBtn').classList.add('hide'); $('viewBtn').classList.add('hide'); $('hint').classList.add('hide');
   $('touch').style.display = 'none'; $('warn').style.display = 'none'; $('pull').style.display = 'none';
   msgEl.style.opacity = 0; renderHangar();
   if (window.SITE && SITE.onHangar) SITE.onHangar();
@@ -677,6 +751,7 @@ addEventListener('keydown', e => {
     case 'KeyM': case 'KeyX': case 'KeyK': fireMissile(); break;
     case 'KeyF': case 'KeyC': dropFlares(); break;
     case 'KeyQ': doRoll(-1); break;
+    case 'KeyV': cycleView(); break;
     case 'KeyE': doRoll(1); break;
     case 'KeyR': startReload(true, true); break;
     case 'KeyP': case 'Escape': S.paused = true; showMsg('PAUSED', 999); break;
@@ -735,6 +810,7 @@ hold('tFlr', () => dropFlares());
 $('helpBtn').addEventListener('click', e => { e.stopPropagation(); S.help ? hideHelp() : showHelp(); });
 $('sndBtn').addEventListener('click', e => { e.stopPropagation(); audioInit(); toggleSound(); });
 $('hangarBtn').addEventListener('click', e => { e.stopPropagation(); toHangar(); });
+$('viewBtn').addEventListener('click', e => { e.stopPropagation(); cycleView(); e.currentTarget.blur(); });
 $('prev').addEventListener('click', () => { audioInit(); pickJet(-1); });
 $('next').addEventListener('click', () => { audioInit(); pickJet(1); });
 $('go').addEventListener('click', () => start());
@@ -775,7 +851,7 @@ function showMsg(t, dur) { msgEl.textContent = t; msgEl.style.opacity = 1; S.msg
 const pips = (n, max, cls, sm) => Array.from({ length: max }, (_, i) => `<i class="pip ${sm ? 'sm ' : ''}${i < n ? cls || '' : 'off'}"></i>`).join('');
 function updateHUD() {
   const hullN = Math.ceil(S.hull - 0.01), gunSeg = S.reloadGun > 0 ? -1 : Math.ceil(S.ammo / PS.ammo * 10);
-  const key = [S.wave, S.kills, S.lives, hullN, gunSeg, S.msl, S.reloadMsl > 0, S.flares].join('|');
+  const key = [S.wave, S.kills, S.lives, hullN, gunSeg, S.msl, S.reloadMsl > 0, S.flares, S.view].join('|');
   if (key === S.hud) return; S.hud = key;
   $('wave').textContent = S.wave; $('kills').textContent = String(S.kills).padStart(2, '0');
   $('lives').textContent = S.lives === Infinity ? '∞' : S.lives;
@@ -783,6 +859,7 @@ function updateHUD() {
   $('ammo').innerHTML = gunSeg < 0 ? '<b>RELOAD</b>' : pips(gunSeg, 10);
   $('msl').innerHTML = S.reloadMsl > 0 ? '<b>RLD</b>' : pips(S.msl, PS.msl);
   $('flr').innerHTML = PS.flares > 12 ? `<b>${String(S.flares).padStart(2, '0')}</b>` : pips(S.flares, PS.flares);
+  $('vnum').textContent = S.view + 1;
 }
 
 /* ---------------- combat ---------------- */
@@ -861,14 +938,16 @@ function doRoll(dir) {
   if (dodged) { S.slow = 1.2; showMsg('DODGED', 1.2); }
 }
 function explode(x, y, z, big) {
-  const n = big ? 60 : 26;
+  const n = big ? 34 : 16;
   for (let i = 0; i < n; i++) {
-    const a = R() * TAU, b = rnd(-1, 1), sp = rnd(8, big ? 50 : 32), c = Math.sqrt(1 - b * b);
-    parts.push({ x, y, z, vx: Math.cos(a) * c * sp, vy: Math.sin(a) * c * sp, vz: b * sp + 6, life: rnd(0.5, 1.3), max: 1.3, size: rnd(0.6, 1.5) * (big ? 1.3 : 1), type: 'fire' });
+    const a = R() * TAU, b = rnd(-1, 1), sp = rnd(10, big ? 46 : 30), c = Math.sqrt(1 - b * b);
+    parts.push({ x, y, z, vx: Math.cos(a) * c * sp, vy: Math.sin(a) * c * sp, vz: b * sp + 6, life: rnd(0.4, 1), max: 1, size: rnd(0.5, 1.2), type: 'fire' });
   }
-  for (let i = 0; i < (big ? 16 : 7); i++) parts.push({ x: x + rnd(-2, 2), y: y + rnd(-2, 2), z: z + rnd(-2, 2), vx: rnd(-6, 6), vy: rnd(-6, 6), vz: rnd(2, 10), life: rnd(1.5, 3), max: 3, size: rnd(1.4, 2.8), type: 'smoke' });
+  for (let i = 0; i < (big ? 9 : 5); i++) { const L = rnd(3.2, 5); parts.push({ x: x + rnd(-3, 3), y: y + rnd(-3, 3), z: z + rnd(-2, 3), vx: rnd(-4, 4), vy: rnd(-4, 4), vz: rnd(1.5, 5), life: L, max: L, size: rnd(1.9, 3.1) * (big ? 1.25 : 1), type: 'psmoke' }); }
+  for (let i = 0; i < (big ? 6 : 3); i++) parts.push({ x, y, z, vx: rnd(-8, 8), vy: rnd(-8, 8), vz: rnd(4, 12), life: rnd(1.2, 2.2), max: 2.2, size: rnd(1.6, 2.6), type: 'wsmoke' });
   for (let i = 0; i < (big ? 14 : 5); i++) parts.push({ x, y, z, vx: rnd(-40, 40), vy: rnd(-40, 40), vz: rnd(10, 45), life: rnd(1, 2), max: 2, size: 0.4, type: 'debris' });
-  parts.push({ x, y, z, vx: 0, vy: 0, vz: 0, life: 0.35, max: 0.35, size: big ? 1 : 0.6, type: 'ring' });
+  parts.push({ x, y, z, vx: 0, vy: 0, vz: 1.5, life: 0.95, max: 0.95, size: big ? 7 : 4.5, type: 'boom', seed: R() * 10 });
+  parts.push({ x, y, z, vx: 0, vy: 0, vz: 0, life: 0.8, max: 0.8, size: big ? 30 : 18, type: 'shock' });
   parts.push({ x, y, z, vx: 0, vy: 0, vz: 0, life: 0.18, max: 0.18, size: big ? 4.5 : 2.5, type: 'flash' });
   const d = Math.hypot(wrapD(x - player.x), wrapD(y - player.y), z - player.z);
   S.shake = Math.max(S.shake, clamp((big ? 1.6 : 0.9) - d / 300, 0, 1.6));
@@ -1092,6 +1171,8 @@ function update(dt) {
   for (let i = missiles.length - 1; i >= 0; i--) {
     const m = missiles[i];
     m.life -= dt; m.armed -= dt;
+    m.pt = (m.pt || 0) - dt;
+    if (m.pt <= 0) { m.pt = 0.04; parts.push({ x: m.x, y: m.y, z: m.z, vx: rnd(-0.5, 0.5), vy: rnd(-0.5, 0.5), vz: 0.6, life: 1.4, max: 1.4, size: 0.5, type: 'puff' }); }
     m.sp = Math.min(m.enemy ? 175 : 260, m.sp + 160 * dt);
     let vx = m.vx, vy = m.vy, vz = m.vz, vl = Math.hypot(vx, vy, vz) || 1; vx /= vl; vy /= vl; vz /= vl;
     const t = m.target;
@@ -1150,6 +1231,14 @@ function setupCamera(dt) {
     cam.yaw = S.camYaw;
     const dp = Math.hypot(wrapD(p.x - cam.x), wrapD(p.y - cam.y));
     cam.horizon = BH * 0.48 - cam.F * ((p.z - cam.z) / Math.max(20, dp)) * 0.7; cam.shear = 0;
+  } else if (viewNow() === 1) {
+    const B = basis(j);
+    cam.x = j.x + B.Fx * j.M.len * 0.22; cam.y = j.y + B.Fy * j.M.len * 0.22; cam.z = j.z + 0.9;
+    S.camYaw = j.yaw; cam.yaw = j.yaw;
+    cam.horizon = BH * 0.33 + cam.F * Math.tan(j.pitch);
+    cam.shear = -Math.tan(clamp(j.bank, -1.1, 1.1)) * 0.85;
+  } else if (viewNow() === 2) {
+    cam.x = j.x + j.vx * 0.18; cam.y = j.y + j.vy * 0.18; cam.z = j.z; S.camYaw = j.yaw; cam.yaw = j.yaw; cam.horizon = BH * 0.4; cam.shear = 0;
   } else {
     const len = j.M.len;
     let dist, el, tyaw;
@@ -1208,9 +1297,10 @@ function drawJet(j, maskId) {
 function drawJetShadow(j) {
   if (!j.alive) return;
   const g0 = Math.max(0, groundAt(j.x, j.y)), hgt = j.z - g0;
-  if (hgt > 70) return;
+  if (hgt > (TOPV ? 240 : 70)) return;
   // the sun sits behind the chase camera, so the shadow falls ahead of the jet where you can see it
-  const f = clamp(0.42 + hgt / 130, 0.42, 0.85), B = basis(j), V = j.M.vox, off = hgt * 1.2, ox = cam.fx * off, oy = cam.fy * off;
+  const f = TOPV ? clamp(0.5 + hgt / 500, 0.5, 0.8) : clamp(0.42 + hgt / 130, 0.42, 0.85), B = basis(j), V = j.M.vox, off = hgt * 1.2,
+    ox = TOPV ? hgt * 0.22 + 2 : cam.fx * off, oy = TOPV ? -(hgt * 0.3 + 3) : cam.fy * off;
   for (let k = 0; k < V.length; k += 2) {
     const v = V[k];
     const wx = j.x + B.Rx * v.x + B.Fx * v.y + B.Ux * v.z + ox, wy = j.y + B.Ry * v.x + B.Fy * v.y + B.Uy * v.z + oy;
@@ -1238,15 +1328,16 @@ function outlinePass(id) {
 function drawClouds() {
   for (const c of CLOUDS) {
     const ddx = wrapD(c.x - cam.x), ddy = wrapD(c.y - cam.y), fz0 = ddx * cam.fx + ddy * cam.fy;
-    if (fz0 < -20 || fz0 > 700) continue;
+    if (TOPV ? (Math.abs(ddx) > 220 || Math.abs(ddy) > 220) : (fz0 < -20 || fz0 > 700)) continue;
     for (const p of c.puffs) {
       if (!project(p.x, p.y, p.z)) continue;
       const rad = p.r * P.s; if (rad < 0.8) continue;
       if (P.x + rad < 0 || P.x - rad > BW || P.y + rad < 0 || P.y - rad > BH) continue;
-      const cx = P.x, cy = P.y, pz = P.z, fogT = clamp((pz - 300) / 450, 0, 1);
+      const cx = P.x, cy = P.y, pz = P.z, fogT = TOPV ? 0 : clamp((pz - 300) / 450, 0, 1);
       const x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(BW - 1, Math.ceil(cx + rad)), y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(BH - 1, Math.ceil(cy + rad));
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const u = (x + 0.5 - cx) / rad, v = (y + 0.5 - cy) / rad, d2 = u * u + v * v; if (d2 > 1) continue;
+        if (d2 > 0.7 && BAYER4[(x & 3) | ((y & 3) << 2)] < (d2 - 0.7) / 0.3) continue;
         const w = Math.sqrt(1 - d2), z = pz - w * p.r, i = y * BW + x;
         if (z >= DEP[i]) continue;
         const l = -0.62 * v - 0.3 * u + 0.35 * w + (BAYER4[(x & 3) | ((y & 3) << 2)] - 0.5) * 0.12;
@@ -1271,12 +1362,66 @@ const PCOL = {
   smoke: [hex(0xdfe3e8), hex(0xbcc1c9), hex(0x959aa3)], spray: [hex(0xffffff), hex(0xe3f2fb)], spark: [hex(0xffffff), hex(0xffe066)],
   debris: [hex(0x2a2a2e)], vapor: [hex(0xffffff), hex(0xeaf2fa)], flare: [hex(0xffffff), hex(0xfff2a0), hex(0xffc23a)], flash: [hex(0xffffff), hex(0xfff3b0)],
 };
+const FB = [hex(0xfff6d4), hex(0xffc94e), hex(0xf6832c), hex(0xd84a2a), hex(0x8e2f2a)];
+const SHK = [hex(0xf8eed4), hex(0xebd8aa)];
+const PUFF = {
+  psmoke: [hex(0xb6a8cc), hex(0x9184b0), hex(0x6f6492), hex(0x544b76)],
+  wsmoke: [hex(0xfcf8f1), hex(0xeee6dd), hex(0xd2c8c6), hex(0xaca3ae)],
+  puff: [hex(0xffffff), hex(0xf4f0ea), hex(0xdad4d1), hex(0xbbb4ba)],
+};
+function boomSplat(cx, cy, z, R, t, seed) {
+  const grow = 1 - Math.pow(1 - Math.min(1, t * 2.2), 3), rad = R * (0.35 + 0.75 * grow) * (t > 0.6 ? 1 - (t - 0.6) * 0.6 : 1);
+  if (rad < 1) return;
+  const fade = t > 0.5 ? (t - 0.5) / 0.5 : 0, cool = Math.min(2, t * 2.4) | 0, rm = rad * 1.25;
+  const x0 = Math.max(0, Math.floor(cx - rm)), x1 = Math.min(BW - 1, Math.ceil(cx + rm)), y0 = Math.max(0, Math.floor(cy - rm)), y1 = Math.min(BH - 1, Math.ceil(cy + rm));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const dx = x + 0.5 - cx, dy = y + 0.5 - cy, a = Math.atan2(dy, dx);
+    const rr = rad * (1 + 0.14 * Math.sin(a * 5 + seed) + 0.08 * Math.sin(a * 9 + seed * 2)), d = Math.hypot(dx, dy) / rr;
+    if (d > 1) continue;
+    const b = BAYER4[(x & 3) | ((y & 3) << 2)]; if (b < fade) continue;
+    const i = y * BW + x; if (z >= DEP[i]) continue;
+    const dd = d + (b - 0.5) * 0.14 + (dy / rad) * 0.12;
+    BUF[i] = FB[Math.min(4, (dd < 0.32 ? 0 : dd < 0.56 ? 1 : dd < 0.8 ? 2 : 3) + cool)]; DEP[i] = z;
+  }
+}
+function shockSplat(cx, cy, z, R, t) {
+  const rad = R * (1 - Math.pow(1 - t, 3)); if (rad < 2) return;
+  const fade = t * 1.1 - 0.15, rm = rad + 2;
+  const x0 = Math.max(0, Math.floor(cx - rm)), x1 = Math.min(BW - 1, Math.ceil(cx + rm)), y0 = Math.max(0, Math.floor(cy - rm)), y1 = Math.min(BH - 1, Math.ceil(cy + rm));
+  const w = Math.max(1.2, rad * 0.035);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+    if (d > rad + w || d < rad * 0.56) continue;
+    const b = BAYER4[(x & 3) | ((y & 3) << 2)]; if (b < fade) continue;
+    const i = y * BW + x; if (z >= DEP[i]) continue;
+    if (Math.abs(d - rad) <= w) BUF[i] = SHK[0];
+    else if (d > rad * 0.8 && d < rad - w) { if ((x + y) & 1) BUF[i] = SHK[1]; }
+    else if (Math.abs(d - rad * 0.64) < w * 0.8 && b < 0.6) BUF[i] = SHK[1];
+  }
+}
+function puffSplat(cx, cy, z, r, pal, t) {
+  if (r < 0.7) { const i = (cy | 0) * BW + (cx | 0); if (cx >= 0 && cy >= 0 && cx < BW && cy < BH && z < DEP[i]) BUF[i] = pal[0]; return; }
+  const fade = t > 0.55 ? (t - 0.55) / 0.45 : 0;
+  const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(BW - 1, Math.ceil(cx + r)), y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(BH - 1, Math.ceil(cy + r));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const u = (x + 0.5 - cx) / r, v = (y + 0.5 - cy) / r, d2 = u * u + v * v; if (d2 > 1) continue;
+    const b = BAYER4[(x & 3) | ((y & 3) << 2)];
+    if (b < fade || (d2 > 0.6 && b < (d2 - 0.6) / 0.4)) continue;
+    const i = y * BW + x; if (z >= DEP[i]) continue;
+    const l = -0.6 * v - 0.35 * u + 0.45 * Math.sqrt(1 - d2);
+    BUF[i] = pal[l > 0.45 ? 0 : l > 0.15 ? 1 : l > -0.2 ? 2 : 3]; DEP[i] = z;
+  }
+}
 function drawParticles() {
   for (const p of parts) {
     if (!project(p.x, p.y, p.z)) continue;
     if (P.x < -40 || P.y < -40 || P.x > BW + 40 || P.y > BH + 40) continue;
     const t = 1 - p.life / p.max;
     if (p.type === 'ring') { ringSplat(P.x, P.y, P.z - 1, p.size * P.s, 0xffffffff); continue; }
+    if (p.type === 'boom') { boomSplat(P.x, P.y, P.z - 1, Math.min(BW * 0.5, p.size * P.s), t, p.seed); continue; }
+    if (p.type === 'shock') { shockSplat(P.x, P.y, P.z - 2, Math.min(BW * 0.42, p.size * P.s), t); continue; }
+    if (p.type === 'psmoke' && p.max - p.life < 0.3) continue;
+    if (p.type === 'psmoke' || p.type === 'wsmoke' || p.type === 'puff') { puffSplat(P.x, P.y, P.z - 0.5, Math.min(BW * 0.3, p.size * P.s * (p.type === 'psmoke' ? 0.45 + Math.min(1, (p.max - p.life - 0.3) / 1.2) * 0.75 : 1 + t * (p.type === 'puff' ? 0.8 : 0.6))), PUFF[p.type], t); continue; }
     const pal = PCOL[p.type], col = pal[Math.min(pal.length - 1, (t * pal.length) | 0)];
     const sz = Math.min(BW * 0.06, p.size * P.s);
     if (p.type === 'flare') { discSplat(P.x, P.y, P.z - 0.5, Math.max(1.2, sz * 0.9), (S.time * 20 | 0) % 2 ? col : 0xffffffff); continue; }
@@ -1313,25 +1458,29 @@ function pnum(c, str, x, y, col) {
   c.fillStyle = col;
   for (let k = 0; k < str.length; k++) { const g = FONT[str[k]]; if (!g) continue; for (let i = 0; i < 15; i++) if (g[i] === '1') c.fillRect(x + k * 4 + (i % 3), y + ((i / 3) | 0), 1, 1); }
 }
+function brackets(c, x, y, r, col) {
+  const L = Math.max(2, r >> 1); c.fillStyle = col;
+  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    c.fillRect(x + sx * r - (sx > 0 ? L - 1 : 0), y + sy * r, L, 1); c.fillRect(x + sx * r, y + sy * r - (sy > 0 ? L - 1 : 0), 1, L);
+  }
+}
 function markers() {
   const c = lctx;
   for (const e of enemies) {
     if (!e.alive) continue;
     const on = project(e.x, e.y, e.z) && P.x > 2 && P.x < BW - 2 && P.y > 2 && P.y < BH - 2;
-    const dzr = e.z - player.z, col = e.ace ? '#ffcc33' : '#ff5a4a';
+    const dzr = e.z - player.z, col = e.ace ? '#ff5a3a' : '#f2a23c';
     if (on) {
-      const x = Math.round(P.x), y = Math.round(P.y - Math.max(7, e.M.len * 0.45 * P.s));
-      c.fillStyle = '#16181d'; for (let i = 0; i < 3; i++) { c.fillRect(x - 4 + i, y + i, 2, 2); c.fillRect(x + 3 - i, y + i, 2, 2); }
-      c.fillStyle = col;
-      for (let i = 0; i < 3; i++) { c.fillRect(x - 3 + i, y + i, 1, 1); c.fillRect(x + 3 - i, y + i, 1, 1); }
-      if (Math.abs(dzr) > 12) { // above / below you
-        const ay = dzr > 0 ? y - 6 : y - 6;
+      const x = Math.round(P.x), y = Math.round(P.y), r = Math.max(4, Math.round(e.M.len * 0.5 * P.s));
+      brackets(c, x + 1, y + 1, r, '#16181d'); brackets(c, x, y, r, col);
+      if (Math.abs(dzr) > 12 && !TOPV) { // above / below you
+        const ay = y - r - 6;
         for (let i = 0; i < 3; i++) c.fillRect(x - i, dzr > 0 ? ay + i : ay + 2 - i, i * 2 + 1, 1);
       }
     } else {
       const dx = wrapD(e.x - cam.x), dy = wrapD(e.y - cam.y);
-      let ax = dx * cam.rx + dy * cam.ry; const fz = dx * cam.fx + dy * cam.fy;
-      const ay = fz > 0 ? -(e.z - cam.z) * 0.3 : BH; if (fz <= 0 && Math.abs(ax) < 1) ax = 1;
+      let ax = TOPV ? dx : dx * cam.rx + dy * cam.ry; const fz = TOPV ? 1 : dx * cam.fx + dy * cam.fy;
+      const ay = TOPV ? -dy : fz > 0 ? -(e.z - cam.z) * 0.3 : BH; if (fz <= 0 && Math.abs(ax) < 1) ax = 1;
       const k = Math.min((BW * 0.5 - 8) / Math.max(1e-3, Math.abs(ax)), (BH * 0.5 - 8) / Math.max(1e-3, Math.abs(ay)));
       const x = Math.round(BW * 0.5 + ax * k), y = Math.round(BH * 0.5 + ay * k);
       c.fillStyle = '#16181d'; c.fillRect(x - 3, y - 3, 7, 7); c.fillStyle = col; c.fillRect(x - 2, y - 2, 5, 5);
@@ -1341,7 +1490,7 @@ function markers() {
   const t = S.lockTarget;
   if (t && t.alive && !S.title && player.alive && project(t.x, t.y, t.z)) {
     const r = Math.max(7, Math.round(t.M.len * 0.55 * P.s)), x = Math.round(P.x), y = Math.round(P.y);
-    c.fillStyle = S.locked ? '#5dff8f' : ((S.time * 8 | 0) % 2 ? '#d8f5e2' : '#7fbf96');
+    c.fillStyle = S.locked ? '#ff5a3a' : ((S.time * 8 | 0) % 2 ? '#ffffff' : '#f2a23c');
     const L = Math.max(3, r >> 1);
     for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
       c.fillRect(x + sx * r - (sx > 0 ? L - 1 : 0), y + sy * r, L, 1); c.fillRect(x + sx * r, y + sy * r - (sy > 0 ? L - 1 : 0), 1, L);
@@ -1351,7 +1500,7 @@ function markers() {
   }
   if (!isTouch && ptr.inside && !S.title && S.time - ptr.moved < 4) {
     const x = Math.round(BW / 2 + ptr.nx * BW * 0.32), y = Math.round(BH / 2 + ptr.ny * BH * 0.32);
-    c.fillStyle = 'rgba(255,255,255,0.7)'; c.fillRect(x - 3, y, 2, 1); c.fillRect(x + 2, y, 2, 1); c.fillRect(x, y - 3, 1, 2); c.fillRect(x, y + 2, 1, 2);
+    brackets(c, x, y, 3, 'rgba(255,255,255,0.8)');
   }
 }
 function altTape() {
@@ -1378,6 +1527,366 @@ function speedLines(dt) {
   }
 }
 
+/* ---------------- cockpit view: canopy frame, HUD combiner, instrument panel ---------------- */
+const FONT5 = Object.assign({
+  A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111',
+  F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010',
+  K: '101101110101101', L: '100100100100111', M: '101111111101101', N: '110101101101101', O: '010101101101010',
+  P: '110101110100100', Q: '010101101110011', R: '110101110101101', S: '011100010001110', T: '111010010010010',
+  U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101', Y: '101101010010010',
+  Z: '111001010100111', '/': '001001010100100', ':': '000010000010000', '.': '000000000000010',
+}, FONT);
+const tw = (s, sc = 1) => (s.length * 4 - 1) * sc;
+function ctext(c, s, x, y, col, sc = 1) {
+  c.fillStyle = col;
+  for (let k = 0; k < s.length; k++) { const g = FONT5[s[k]]; if (!g) continue; for (let i = 0; i < 15; i++) if (g[i] === '1') c.fillRect(x + k * 4 * sc + (i % 3) * sc, y + ((i / 3) | 0) * sc, sc, sc); }
+}
+const KC = {
+  frame: hex(0x202128), frameL: hex(0x3d3f49), frameD: hex(0x111216),
+  dash: hex(0x2a2b32), panel: hex(0x33353d), bevL: hex(0x4e515b), bevD: hex(0x18191e), screw: hex(0x7a7d87), screwD: hex(0x26272d),
+  bezel: hex(0x0f1013), rim: hex(0x575a64), rimL: hex(0x8f929c), face: hex(0x15161b), tick: hex(0xdedcd2), tickD: hex(0x80838c),
+  label: hex(0x9ca0aa), white: hex(0xf4f3ea), amber: hex(0xffb43c), red: hex(0xff4a32), redD: hex(0x6a1e18), green: hex(0x6fe36a), greenD: hex(0x1d3a20), yellow: hex(0xffd23c),
+  sky: hex(0x3f86cf), sky2: hex(0x5a9ddc), gnd: hex(0x8d5b34), gnd2: hex(0x6f4428), scr: hex(0x0c0803), plate: hex(0x24252b), plateT: hex(0x5d606a),
+  tog: hex(0x111215), togL: hex(0xb9bcc4), knob: hex(0x1a1b20),
+};
+const AMB = [0x140c03, 0x3c2405, 0x6e400a, 0xa8640f, 0xe39a20, 0xffcf62, 0xfff0c4].map(hex);
+const AMBD = [0x0e0802, 0x2c1a04, 0x523007, 0x7c4a0b, 0xa87218, 0xc89a48, 0xd8c49a].map(hex);
+// a layer is a Uint32 pixel buffer that the cockpit is painted into
+const mkL = (w, h) => ({ w, h, b: new Uint32Array(w * h) });
+function lpx(L, x, y, c) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < L.w && y < L.h) L.b[y * L.w + x] = c; }
+function lrect(L, x, y, w, h, c) { for (let yy = Math.max(0, y | 0); yy < Math.min(L.h, (y + h) | 0); yy++) L.b.fill(c, yy * L.w + Math.max(0, x | 0), yy * L.w + Math.min(L.w, (x + w) | 0)); }
+function lline(L, x0, y0, x1, y1, c) {
+  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
+  for (let n = 0; n < 400; n++) { lpx(L, x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+}
+function ltext(L, s, x, y, c, sc = 1) {
+  for (let k = 0; k < s.length; k++) { const g = FONT5[s[k]]; if (!g) continue; for (let i = 0; i < 15; i++) if (g[i] === '1') lrect(L, x + k * 4 * sc + (i % 3) * sc, y + ((i / 3) | 0) * sc, sc, sc, c); }
+}
+// clock-face angle a (radians, clockwise from 12) to a point at radius rr
+const ga = (cx, cy, a, rr) => [cx + Math.sin(a) * rr, cy - Math.cos(a) * rr];
+function ltick(L, cx, cy, a, r0, r1, c) { const [x0, y0] = ga(cx, cy, a, r0), [x1, y1] = ga(cx, cy, a, r1); lline(L, x0, y0, x1, y1, c); }
+function lpanel(L, x, y, w, h, fill) {
+  lrect(L, x, y, w, h, fill);
+  lrect(L, x, y, w, 1, KC.bevL); lrect(L, x, y, 1, h, KC.bevL); lrect(L, x, y + h - 1, w, 1, KC.bevD); lrect(L, x + w - 1, y, 1, h, KC.bevD);
+  if (w > 24 && h > 18) for (const [sx, sy] of [[x + 2, y + 2], [x + w - 4, y + 2], [x + 2, y + h - 4], [x + w - 4, y + h - 4]]) {
+    lpx(L, sx, sy, KC.screw); lpx(L, sx + 1, sy, KC.screwD); lpx(L, sx, sy + 1, KC.screwD); lpx(L, sx + 1, sy + 1, KC.screw);
+  }
+}
+function lgauge(L, cx, cy, r) {
+  for (let y = -r - 2; y <= r + 2; y++) for (let x = -r - 2; x <= r + 2; x++) {
+    const d = Math.hypot(x, y);
+    if (d <= r - 1) lpx(L, cx + x, cy + y, KC.face);
+    else if (d <= r + 0.6) { const l = (-x - y) / (Math.max(1, d) * 1.414); lpx(L, cx + x, cy + y, l > 0.35 ? KC.rimL : l < -0.35 ? KC.bezel : KC.rim); }
+    else if (d <= r + 2.2) lpx(L, cx + x, cy + y, KC.bezel);
+  }
+}
+function ldisc(L, cx, cy, r, c) { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r) lpx(L, cx + x, cy + y, c); }
+
+const CK = { W: 0, H: 0, hint: 0, L: null, g: 1, vs: 0, rpm: 0.6 };
+function buildCockpit() {
+  const W = BW, H = BH, hint = Math.ceil(22 / PX), top = Math.round(H * 0.655), dh = H - top;
+  // phones in portrait get a compact panel: the six-pack and the radar map
+  const full = W >= H * 1.1, mid = full ? [['thr', 2.2], ['six', 7.0], ['rad', 6.6], ['eng', 3.6], ['clk', 4.6]] : [['six', 7.0], ['rad', 6.6]];
+  const r = Math.max(7, Math.floor(Math.min(W / (full ? 33 : 14.8), (dh - hint - 9) / 4.8)));
+  const g = Math.round(r * 0.4);
+  const midW = mid.reduce((a, m) => a + Math.round(m[1] * r), 0) + g * (mid.length - 1);
+  const side = full ? Math.max(r * 2, Math.floor((W - midW - g * 2) / 2)) : Math.max(0, Math.floor((W - midW - g * 2) / 2));
+  const X = {}; let x = side + g;
+  for (const [k, u] of mid) { X[k] = [x, Math.round(u * r)]; x += Math.round(u * r) + g; }
+  X.lsw = [0, side]; X.rsw = [W - side, side];
+  const py0 = 7, py1 = dh - hint - 3, gy = Math.round(py0 + Math.max(0, (py1 - py0 - 4.7 * r) / 2));
+  const L = { W, H, hint, top, dh, r, X, gy, py0, py1, full };
+  L.gauges = ['asi', 'att', 'alt', 'turn', 'hsi', 'vsi'].map((k, i) => ({ k, cx: Math.round(X.six[0] + 1.15 * r + (i % 3) * 2.35 * r), cy: Math.round(gy + 1.15 * r + (i / 3 | 0) * 2.4 * r) }));
+  L.rad = { x: X.rad[0] + 2, y: gy, w: X.rad[1] - 4, h: Math.round(3.9 * r) };
+  L.rad.ax = L.rad.x + (L.rad.w >> 1); L.rad.ay = L.rad.y + L.rad.h - 4; L.rad.R = Math.min(L.rad.h - 8, Math.floor(L.rad.w / 2 / Math.sin(50 * DEG)) - 2);
+  const rs = Math.round(0.62 * r); L.rs = rs;
+  if (full) {
+  L.small = [['RPM', 0.9, 0.8], ['RPM', 2.7, 0.8], ['EGT', 0.9, 2.35], ['EGT', 2.7, 2.35]].map(([k, u, v], i) => ({ k, i, cx: Math.round(X.eng[0] + u * r), cy: Math.round(gy + v * r) }));
+  L.fuel = { x: X.eng[0] + 3, y: Math.round(gy + 3.3 * r), w: X.eng[1] - 6 };
+  L.clk = { x: X.clk[0], y: gy, w: X.clk[1], h: Math.round(1.65 * r) };
+  const ay0 = Math.round(gy + 1.9 * r), ch = Math.max(8, Math.round(0.68 * r)), cw = Math.floor((X.clk[1] - 3) / 2);
+  L.ann = ['PULL', 'LOW', 'SINK', 'OVER G', 'A/B', 'MSL', 'ROLL', 'AUTO'].map((t, i) => ({ t, x: X.clk[0] + (i % 2) * (cw + 3), y: ay0 + (i >> 1) * (ch + 2), w: cw, h: ch }));
+  L.thr = { cx: X.thr[0] + (X.thr[1] >> 1), y0: Math.round(gy + 0.85 * r), y1: Math.round(gy + 4.4 * r) };
+  }
+  L.cmb = { x0: Math.round(W * (full ? 0.355 : 0.16)), x1: Math.round(W * (full ? 0.645 : 0.84)), y0: Math.round(H * 0.11), y1: top - Math.round(H * 0.035) };
+  L.bore = Math.round(H * 0.33);
+
+  // ---- canopy layer (transparent where the glass is)
+  const T = mkL(W, top), tint = ((18 << 24) | (hex(0x9cffb0) & 0xffffff)) >>> 0;
+  for (let y = 0; y < top; y++) {
+    const t = y / top, xi = Math.round(W * (0.035 + 0.15 * Math.pow(1 - t, 1.7))), pw = Math.max(3, Math.round(W * (0.016 + 0.026 * t)));
+    for (const side of [0, 1]) {
+      const a = xi - pw, b = xi;
+      for (let x = a; x <= b; x++) { const px = side ? W - 1 - x : x; lpx(T, px, y, x === b ? KC.frameL : x === a ? KC.frameD : KC.frame); }
+    }
+    // canopy bow across the top
+    if (y < Math.round(H * 0.06)) for (let x = xi; x < W - xi; x++) {
+      const u = (x - W / 2) / (W / 2), bh = Math.round(H * (0.014 + 0.04 * u * u));
+      if (y < bh) lpx(T, x, y, y === bh - 1 ? KC.frameL : KC.frame);
+    }
+  }
+  const C0 = L.cmb;
+  for (let y = C0.y0 + 2; y < C0.y1; y++) for (let x = C0.x0 + 2; x < C0.x1 - 2; x++) T.b[y * W + x] = tint;
+  lrect(T, C0.x0, C0.y0, 2, C0.y1 - C0.y0, KC.frame); lrect(T, C0.x1 - 2, C0.y0, 2, C0.y1 - C0.y0, KC.frame);
+  lrect(T, C0.x0, C0.y0, C0.x1 - C0.x0, 2, KC.frame); lrect(T, C0.x0 + 1, C0.y0 + 1, C0.x1 - C0.x0 - 2, 1, KC.frameL);
+  // HUD projector hump and the glareshield lip
+  for (let y = C0.y1; y < top; y++) {
+    const k = (y - C0.y1) / Math.max(1, top - C0.y1), x0 = Math.round(C0.x0 - W * 0.012 - k * W * 0.02), x1 = Math.round(C0.x1 + W * 0.012 + k * W * 0.02);
+    lrect(T, x0, y, x1 - x0, 1, y === C0.y1 ? KC.frameL : KC.frame);
+  }
+  for (let x = 0; x < W; x++) {
+    const u = (x - W / 2) / (W / 2), lh = 3 + Math.round(5 * u * u);
+    for (let y = top - lh; y < top; y++) lpx(T, x, y, y === top - lh ? KC.frameL : KC.frameD);
+  }
+  const tc = document.createElement('canvas'); tc.width = W; tc.height = top;
+  tc.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(T.b.buffer), W, top), 0, 0);
+  L.topCv = tc;
+
+  // ---- instrument panel (static parts)
+  const D = mkL(W, dh);
+  lrect(D, 0, 0, W, dh, KC.dash); lrect(D, 0, 0, W, 2, KC.bevD); lrect(D, 0, 2, W, 1, KC.bevL);
+  const pr = (k, extra = 0) => lpanel(D, X[k][0] - 2, py0 - 2, X[k][1] + 4 + extra, py1 - py0 + 4, KC.panel);
+  if (full) { lpanel(D, X.lsw[0] + 3, py0 - 2, X.lsw[1] - 4, py1 - py0 + 4, KC.panel); lpanel(D, X.rsw[0] + 1, py0 - 2, X.rsw[1] - 4, py1 - py0 + 4, KC.panel); }
+  mid.forEach(([k]) => pr(k));
+  // switch panels: rows of toggles, labels, two rotary knobs
+  const rr = rng(77), LAB = ['BAT', 'GEN', 'NAV', 'LDG', 'PIT', 'ECM', 'IFF', 'APU', 'FCS', 'HYD', 'ANT', 'DEF', 'RDR', 'TGT', 'OXY', 'FLR'];
+  for (const [k, x0] of full ? [['lsw', X.lsw[0] + 6], ['rsw', X.rsw[0] + 4]] : []) {
+    const w = X[k][1] - 10, cols = Math.max(2, Math.floor(w / Math.max(13, 0.72 * r))), cwid = w / cols;
+    for (let row = 0; row < 3; row++) for (let col = 0; col < cols; col++) {
+      const tx = Math.round(x0 + col * cwid + cwid / 2) - 1, ty = Math.round(py0 + 7 + row * 0.95 * r);
+      lrect(D, tx - 1, ty, 4, 4, KC.tog); lrect(D, tx - 1, ty, 4, 1, KC.bevL);
+      const up = rr() < 0.6; lrect(D, tx + 0.5, up ? ty - 4 : ty + 3, 1, 4, KC.togL); lpx(D, tx + 0.5, up ? ty - 4 : ty + 6, KC.white);
+      if (r >= 12) ltext(D, LAB[(rr() * LAB.length) | 0], tx - 5, ty + 8, KC.label);
+    }
+    const kr = Math.max(3, Math.round(0.36 * r)), ky = Math.round(py1 - kr - 6);
+    for (const u of [0.3, 0.72]) {
+      const kx = Math.round(x0 + w * u); ldisc(D, kx, ky, kr + 1, KC.bevD); ldisc(D, kx, ky, kr, KC.knob);
+      const a = rr() * TAU; lline(D, kx, ky, kx + Math.sin(a) * kr, ky - Math.cos(a) * kr, KC.togL);
+      for (let q = -2; q <= 2; q++) ltick(D, kx, ky, q * 0.5, kr + 3, kr + 4, KC.tickD);
+    }
+    lpx(D, x0 + 2, py0 + 1, KC.green); lpx(D, x0 + 3, py0 + 1, KC.green); lpx(D, x0 + w - 3, py0 + 1, KC.red); lpx(D, x0 + w - 2, py0 + 1, KC.red);
+  }
+  if (full) {
+  // thrust quadrant
+  const th = L.thr;
+  ltext(D, 'THRUST', th.cx - (tw('THRUST') >> 1), gy - 1, KC.label);
+  lrect(D, th.cx - 2, th.y0, 5, th.y1 - th.y0, KC.bevD); lrect(D, th.cx - 1, th.y0 + 1, 3, th.y1 - th.y0 - 2, hex(0x060607));
+  for (let q = 0; q <= 8; q++) { const y = Math.round(th.y0 + (th.y1 - th.y0) * q / 8); lrect(D, th.cx + 5, y, q % 4 ? 2 : 4, 1, KC.tickD); }
+  ltext(D, 'I', th.cx - 9, th.y1 - 5, KC.label);
+  }
+  // six-pack faces and their fixed markings
+  for (const G of L.gauges) {
+    lgauge(D, G.cx, G.cy, r);
+    const { cx, cy } = G;
+    if (G.k === 'asi') {
+      for (let v = 0; v <= 800; v += 50) ltick(D, cx, cy, v / 800 * 1.7 * Math.PI, v % 100 ? r - 3 : r - 6, r - 1, KC.tick);
+      ltext(D, 'KT', cx - 3, cy + Math.round(r * 0.38), KC.label);
+    } else if (G.k === 'alt') {
+      for (let q = 0; q < 50; q++) ltick(D, cx, cy, q / 50 * TAU, q % 5 ? r - 3 : r - 5, r - 1, q % 5 ? KC.tickD : KC.tick);
+      if (r >= 16) for (let q = 0; q < 10; q++) { const [x, y] = ga(cx, cy, q / 10 * TAU, r * 0.62); ltext(D, String(q), Math.round(x) - 1, Math.round(y) - 2, KC.tick); }
+    } else if (G.k === 'turn') {
+      for (const a of [-90, 90, -110, 110]) ltick(D, cx, cy, a * DEG, r - 6, r - 1, KC.tick);
+      ltext(D, 'L', cx - Math.round(r * 0.72), cy + Math.round(r * 0.32), KC.label); ltext(D, 'R', cx + Math.round(r * 0.72) - 2, cy + Math.round(r * 0.32), KC.label);
+      const bw = Math.round(r * 0.95), by = cy + Math.round(r * 0.5);
+      lrect(D, cx - (bw >> 1), by, bw, 5, hex(0x050506)); lrect(D, cx - (bw >> 1), by, bw, 1, KC.bevD);
+      lrect(D, cx - 3, by, 1, 5, KC.tick); lrect(D, cx + 3, by, 1, 5, KC.tick);
+    } else if (G.k === 'vsi') {
+      const VA = v => -90 + Math.sign(v) * (Math.abs(v) <= 5 ? Math.abs(v) * 10 : Math.abs(v) <= 10 ? 50 + (Math.abs(v) - 5) * 8 : 90 + (Math.abs(v) - 10) * 5);
+      for (const v of [-20, -15, -10, -5, -2.5, 0, 2.5, 5, 10, 15, 20]) ltick(D, cx, cy, VA(v) * DEG, Number.isInteger(v / 5) ? r - 6 : r - 3, r - 1, KC.tick);
+      if (r >= 16) for (const v of [5, 10, 20]) for (const s of [1, -1]) { const [x, y] = ga(cx, cy, VA(v * s) * DEG, r * 0.58), t = String(v); ltext(D, t, Math.round(x - tw(t) / 2), Math.round(y) - 2, KC.tick); }
+      ltext(D, 'VS', cx + 2, cy - 2, KC.label);
+    } else if (G.k === 'hsi') {
+      lrect(D, cx - 1, cy - r + 1, 3, 1, KC.yellow); lpx(D, cx, cy - r + 2, KC.yellow);
+    }
+  }
+  // radar MAP display: bezel, screen, mode buttons
+  const R0 = L.rad;
+  lrect(D, R0.x - 2, R0.y - 2, R0.w + 4, R0.h + 4, KC.bevD); lrect(D, R0.x - 1, R0.y - 1, R0.w + 2, R0.h + 2, KC.frameL);
+  L.btn = [];
+  const bw = Math.floor((R0.w - 8) / 5), by = R0.y + R0.h + Math.max(3, Math.round(r * 0.22));
+  for (let q = 0; q < 5; q++) { const bx = R0.x + 2 + q * (bw + 1) + 1; L.btn.push([bx, by, bw - 1, Math.max(4, Math.round(r * 0.36))]); lpanel(D, bx, by, bw - 1, Math.max(4, Math.round(r * 0.36)), KC.plate); }
+  // engine gauges and fuel flow
+  if (full) {
+  for (const s of L.small) {
+    lgauge(D, s.cx, s.cy, rs);
+    for (let q = 0; q <= 6; q++) ltick(D, s.cx, s.cy, (-120 + q * 40) * DEG, rs - 3, rs - 1, q === 6 ? KC.red : KC.tick);
+    ltext(D, s.k, s.cx - 5, s.cy + Math.round(rs * 0.35), KC.label);
+  }
+  ltext(D, 'FUEL FLOW', L.fuel.x, L.fuel.y, KC.label);
+  ltext(D, 'L', L.fuel.x, L.fuel.y + 8, KC.label); ltext(D, 'R', L.fuel.x, L.fuel.y + 15, KC.label);
+  // clock window
+  lrect(D, L.clk.x, L.clk.y, L.clk.w, L.clk.h, KC.bevD); lrect(D, L.clk.x + 1, L.clk.y + 1, L.clk.w - 2, L.clk.h - 2, KC.scr);
+  ltext(D, 'LOCAL', L.clk.x + 3, L.clk.y + 3, KC.label); ltext(D, 'TIME', L.clk.x + L.clk.w - 3 - tw('TIME'), L.clk.y + L.clk.h - 8, KC.label);
+  }
+
+  L.DS = D.b; L.D = mkL(W, dh); L.img = new ImageData(new Uint8ClampedArray(L.D.b.buffer), W, dh);
+  CK.W = W; CK.H = H; CK.hint = hint; CK.L = L;
+}
+
+function cockpitHUD(L, hdg) {
+  const c = lctx, j = player, C0 = L.cmb, G = '#86ff7e', cx = Math.round(cam.cx);
+  c.save(); c.beginPath(); c.rect(C0.x0 + 2, C0.y0 + 2, C0.x1 - C0.x0 - 4, C0.y1 - C0.y0 - 2); c.clip();
+  c.fillStyle = G;
+  // heading tape
+  const hy = C0.y0 + 5, ppd = (C0.x1 - C0.x0) / 90;
+  for (let k = Math.ceil((hdg - 40) / 5) * 5; k <= hdg + 40; k += 5) {
+    const x = Math.round(cx + (k - hdg) * ppd), big = k % 10 === 0;
+    c.fillRect(x, hy + 7, 1, big ? 3 : 2);
+    if (big) { const t = String(((k % 360) + 360) % 360 / 10).padStart(2, '0'); ctext(c, t, x - 3, hy, G); }
+  }
+  c.fillStyle = G; c.fillRect(cx, hy + 11, 1, 1); c.fillRect(cx - 1, hy + 12, 3, 1); c.fillRect(cx - 2, hy + 13, 5, 1);
+  // pitch ladder, banked with the horizon
+  const half = Math.round(BW * 0.075), gap = Math.round(BW * 0.03);
+  for (let a = -60; a <= 60; a += 5) {
+    const yc = cam.horizon - cam.F * Math.tan(a * DEG);
+    if (yc < C0.y0 - 40 || yc > C0.y1 + 40) continue;
+    const segs = a === 0 ? [[-half - 14, -6], [6, half + 14]] : [[-half, -gap], [gap, half]];
+    for (const [s0, s1] of segs) for (let x = s0; x <= s1; x++) {
+      if (a < 0 && ((x + 64) >> 1) % 2) continue;
+      c.fillRect(cx + x, Math.round(yc + cam.shear * x), 1, 1);
+    }
+    if (a !== 0) {
+      for (const sgn of [-1, 1]) {
+        const xe = cx + sgn * half, ye = Math.round(yc + cam.shear * sgn * half);
+        c.fillRect(xe, a > 0 ? ye : ye - 2, 1, 3);
+        const t = String(Math.abs(a)); ctext(c, t, sgn > 0 ? xe + 3 : xe - 3 - tw(t), ye - 2, G);
+      }
+    }
+  }
+  // flight path marker
+  const fy = Math.round(cam.horizon - cam.F * Math.tan(j.pitch));
+  for (const [dx, dy] of [[-1, -3], [0, -3], [1, -3], [-2, -2], [2, -2], [-3, -1], [3, -1], [-3, 0], [3, 0], [-3, 1], [3, 1], [-2, 2], [2, 2], [-1, 3], [0, 3], [1, 3]]) c.fillRect(cx + dx, fy + dy, 1, 1);
+  c.fillRect(cx - 8, fy, 5, 1); c.fillRect(cx + 4, fy, 5, 1); c.fillRect(cx, fy - 6, 1, 3);
+  c.restore();
+  // speed and altitude boxes with the readouts under them
+  const by = L.bore - 5, kt = String(Math.round(j.speed * 4.6)), ft = String(Math.max(0, Math.round(j.z * 8)));
+  const box = (x, w) => { c.fillStyle = G; c.fillRect(x, by, w, 1); c.fillRect(x, by + 9, w, 1); c.fillRect(x, by, 1, 10); c.fillRect(x + w - 1, by, 1, 10); };
+  const lx = C0.x0 + 6, bw1 = tw('8888') + 6, rx = C0.x1 - 6 - (tw('88888') + 6);
+  box(lx, bw1); ctext(c, kt, lx + bw1 - 3 - tw(kt), by + 3, G); ctext(c, 'KT', lx + bw1 - 3 - tw('KT'), by + 13, G);
+  box(rx, tw('88888') + 6); ctext(c, ft, rx + tw('88888') + 3 - tw(ft), by + 3, G); ctext(c, 'FT', rx + tw('88888') + 3 - tw('FT'), by + 13, G);
+  ctext(c, 'G ' + CK.g.toFixed(1), lx, by + 24, G);
+  if (j.thrust > 0.5) ctext(c, 'A/B', lx, by + 32, G);
+  ctext(c, 'MSL ' + S.msl, rx, by + 24, G);
+  const t = S.lockTarget && S.lockTarget.alive ? S.lockTarget : null;
+  ctext(c, 'R ' + (t ? String(Math.round(Math.hypot(wrapD(t.x - j.x), wrapD(t.y - j.y), t.z - j.z))) : '---'), rx, by + 32, G);
+}
+
+function drawCockpit(dt) {
+  if (CK.W !== BW || CK.H !== BH || CK.hint !== Math.ceil(22 / PX)) buildCockpit();
+  const L = CK.L, j = player, r = L.r, D = L.D, t = S.time;
+  const hdg = ((Math.atan2(Math.cos(j.yaw), Math.sin(j.yaw)) / DEG) + 360) % 360;
+  const k = Math.min(1, dt * 3);
+  CK.g += ((1 / Math.cos(clamp(j.bank, -1.35, 1.35)) + (j.rollT > 0 ? 0.6 : 0) + Math.max(0, j.pitch) * 0.8) - CK.g) * k;
+  CK.vs += ((j.vz || 0) - CK.vs) * k;
+  CK.rpm += ((0.62 + 0.3 * j.thrust + 0.06 * clamp(j.speed / (PS ? PS.speed : 92) - 1, -1, 1)) - CK.rpm) * Math.min(1, dt * 1.5);
+  cockpitHUD(L, hdg);
+  lctx.drawImage(L.topCv, 0, 0);
+  D.b.set(L.DS);
+  if (L.full) {
+  // thrust handle
+  const th = L.thr, pos = clamp(0.45 + 0.55 * j.thrust, 0, 1), hy = Math.round(th.y1 - pos * (th.y1 - th.y0)), hw = Math.round(r * 1.3), hh = Math.max(4, Math.round(r * 0.42));
+  ltext(D, 'A/B', th.cx - 7, th.y0 - 7 + 0, j.thrust > 0.5 ? KC.red : KC.redD);
+  lrect(D, th.cx - (hw >> 1), hy - (hh >> 1), hw, hh, hex(0x3b3d45)); lrect(D, th.cx - (hw >> 1), hy - (hh >> 1), hw, 1, KC.rimL); lrect(D, th.cx - (hw >> 1), hy + (hh >> 1) - 1, hw, 1, KC.bevD);
+  lrect(D, th.cx - (hw >> 1) + 2, hy - 1, hw - 4, 2, j.thrust > 0.5 ? KC.red : KC.bevD);
+  }
+  for (const G of L.gauges) {
+    const { cx, cy } = G;
+    if (G.k === 'asi') {
+      const a = clamp(j.speed * 4.6 / 800, 0, 1) * 1.7 * Math.PI, [x, y] = ga(cx, cy, a, r - 3);
+      lline(D, cx, cy, x, y, KC.white); ldisc(D, cx, cy, 1, KC.tickD);
+    } else if (G.k === 'att') {
+      const rb = r - 1, ca = Math.cos(j.bank), sa = Math.sin(j.bank), off = clamp(j.pitch / (40 * DEG), -1.2, 1.2) * rb;
+      for (let y = -rb; y <= rb; y++) for (let x = -rb; x <= rb; x++) {
+        if (x * x + y * y > rb * rb) continue;
+        const v = x * sa + y * ca - off, u = x * ca - y * sa;
+        let col = v < 0 ? (v < -rb * 0.5 ? KC.sky : KC.sky2) : KC.gnd;
+        if (v >= 0 && v > rb * 0.5) col = KC.gnd2;
+        if (Math.abs(v) < 0.6) col = KC.white;
+        else if (Math.abs(Math.abs(v) - rb * 0.32) < 0.5 && Math.abs(u) < rb * 0.3) col = KC.white;
+        lpx(D, cx + x, cy + y, col);
+      }
+      for (const a of [-60, -30, -20, -10, 0, 10, 20, 30, 60]) ltick(D, cx, cy, (a * DEG) + j.bank * 0, r - 4, r - 1, a === 0 ? KC.yellow : KC.white);
+      lrect(D, cx - Math.round(r * 0.55), cy, Math.round(r * 0.35), 2, KC.yellow); lrect(D, cx + Math.round(r * 0.2), cy, Math.round(r * 0.35), 2, KC.yellow); lrect(D, cx - 1, cy - 1, 3, 3, KC.yellow);
+    } else if (G.k === 'alt') {
+      const f = j.z * 8, [x, y] = ga(cx, cy, (f % 1000) / 1000 * TAU, r - 3), [x2, y2] = ga(cx, cy, (f % 10000) / 10000 * TAU, r * 0.5);
+      lline(D, cx, cy, x2, y2, KC.tickD); lline(D, cx, cy, x, y, KC.white);
+      const s = String(Math.max(0, Math.round(f))).padStart(5, '0'), bx = cx - (tw(s) >> 1) - 2, by = cy + Math.round(r * 0.28);
+      lrect(D, bx, by, tw(s) + 4, 9, hex(0x050506)); lrect(D, bx, by, tw(s) + 4, 1, KC.bevD); ltext(D, s, bx + 2, by + 2, KC.white);
+      ldisc(D, cx, cy, 1, KC.tickD);
+    } else if (G.k === 'turn') {
+      const rate = clamp(-j.bank * 0.9, -1.2, 1.2), w = Math.round(r * 0.6);
+      const dx = Math.cos(rate), dy = Math.sin(rate);
+      lline(D, cx - dx * w, cy - dy * w, cx + dx * w, cy + dy * w, KC.white); lline(D, cx - dx * w, cy - dy * w + 1, cx + dx * w, cy + dy * w + 1, KC.white);
+      ldisc(D, cx, cy, 2, KC.white); lline(D, cx, cy, cx + dy * 5, cy - dx * 5, KC.white);
+      const bx = Math.round(cx + clamp(-j.bank * 0.25 + (j.rollT > 0 ? Math.sin(t * 20) : 0) * 0.3, -0.45, 0.45) * r * 0.95);
+      ldisc(D, bx, cy + Math.round(r * 0.5) + 2, 2, hex(0x1b1c20)); ldisc(D, bx, cy + Math.round(r * 0.5) + 2, 1, KC.white);
+    } else if (G.k === 'hsi') {
+      for (let d = 0; d < 360; d += 10) ltick(D, cx, cy, (d - hdg) * DEG, d % 30 ? r - 3 : r - 5, r - 1, d % 30 ? KC.tickD : KC.tick);
+      for (const [d, s] of [[0, 'N'], [90, 'E'], [180, 'S'], [270, 'W']]) { const [x, y] = ga(cx, cy, (d - hdg) * DEG, r * 0.62); ltext(D, s, Math.round(x) - 1, Math.round(y) - 2, d === 0 ? KC.amber : KC.white); }
+      lrect(D, cx, cy - 5, 1, 9, KC.yellow); lrect(D, cx - 4, cy - 1, 9, 2, KC.yellow); lrect(D, cx - 2, cy + 3, 5, 1, KC.yellow);
+      lrect(D, cx - 1, cy - r + 1, 3, 1, KC.yellow); lpx(D, cx, cy - r + 2, KC.yellow);
+    } else if (G.k === 'vsi') {
+      const v = clamp(CK.vs / 3, -20, 20), av = Math.abs(v), ang = -90 + Math.sign(v) * (av <= 5 ? av * 10 : av <= 10 ? 50 + (av - 5) * 8 : 90 + (av - 10) * 5);
+      const [x, y] = ga(cx, cy, ang * DEG, r - 3); lline(D, cx, cy, x, y, KC.white); ldisc(D, cx, cy, 1, KC.tickD);
+    }
+  }
+  // radar MAP: terrain under a forward fan, range rings, sweep, contacts
+  const R0 = L.rad, RN = 460, sc = RN / R0.R, cy0 = Math.cos(j.yaw), sy0 = Math.sin(j.yaw), half = 50 * DEG;
+  const sweep = Math.sin(t * 1.4) * half;
+  for (let y = R0.y; y < R0.y + R0.h; y++) for (let x = R0.x; x < R0.x + R0.w; x++) {
+    const rx = x - R0.ax, ry = y - R0.ay, d = Math.hypot(rx, ry), a = Math.atan2(rx, -ry);
+    let col = KC.scr;
+    if (ry <= 0 && d <= R0.R && Math.abs(a) <= half) {
+      const fw = -ry * sc, rt = rx * sc, wx = j.x + cy0 * fw + sy0 * rt, wy = j.y + sy0 * fw - cy0 * rt, i = tidx(wx, wy);
+      let lv = SEA[i] ? (BAYER4[(x & 3) | ((y & 3) << 2)] < 0.12 ? 1 : 0) : HMAP[i] < 3 ? 2 : HMAP[i] < 14 ? 3 : HMAP[i] < 30 ? 4 : 5;
+      const da = Math.abs(a - sweep); if (da < 0.05) lv = Math.min(6, lv + 2); else if (da < 0.12) lv = Math.min(6, lv + 1);
+      if (Math.abs(d - R0.R / 3) < 0.6 || Math.abs(d - R0.R * 2 / 3) < 0.6 || Math.abs(Math.abs(a) - half) < 0.012 || Math.abs(d - R0.R) < 0.7) lv = Math.max(lv, 3);
+      col = (y & 1 ? AMBD : AMB)[lv];
+    }
+    D.b[y * D.w + x] = col;
+  }
+  for (const e of enemies) {
+    if (!e.alive) continue;
+    const dx = wrapD(e.x - j.x), dy = wrapD(e.y - j.y), fw = dx * cy0 + dy * sy0, rt = dx * sy0 - dy * cy0;
+    const px = Math.round(R0.ax + rt / sc), py = Math.round(R0.ay - fw / sc);
+    if (fw > 0 && Math.hypot(px - R0.ax, py - R0.ay) < R0.R && Math.abs(Math.atan2(rt, fw)) < half) {
+      const on = (t * 4 | 0) % 2 || S.lockTarget === e; lrect(D, px - 1, py - 1, 3, 3, on ? AMB[6] : AMB[4]);
+    }
+  }
+  lline(D, R0.ax - 3, R0.ay, R0.ax, R0.ay - 4, AMB[6]); lline(D, R0.ax + 3, R0.ay, R0.ax, R0.ay - 4, AMB[6]);
+  ltext(D, 'MAP', R0.x + 3, R0.y + 3, AMB[5]); ltext(D, '1.0NM', R0.x + R0.w - 3 - tw('1.0NM'), R0.y + 3, AMB[5]);
+  const hs = String(Math.round(hdg) % 360).padStart(3, '0'), lt = S.lockTarget && S.lockTarget.alive ? S.lockTarget : enemies.find(e => e.alive);
+  ltext(D, hs, R0.x + 3, R0.y + R0.h - 8, AMB[5]);
+  const rs = 'R' + (lt ? Math.round(Math.hypot(wrapD(lt.x - j.x), wrapD(lt.y - j.y))) : '---'); ltext(D, rs, R0.x + R0.w - 3 - tw(rs), R0.y + R0.h - 8, AMB[5]);
+  L.btn.forEach(([bx, by, bw, bh], q) => { lrect(D, bx + 2, by + 2, bw - 4, Math.max(1, bh - 4), q === 1 ? hex(0xff8a1e) : KC.bevD); });
+  if (L.full) {
+  // engines and fuel flow
+  for (const s of L.small) {
+    const v = s.k === 'RPM' ? CK.rpm + (s.i ? 0.006 : 0) : 0.35 + CK.rpm * 0.55 + (s.i === 3 ? 0.01 : 0);
+    const [x, y] = ga(s.cx, s.cy, (-120 + clamp(v, 0, 1) * 240) * DEG, L.rs - 2); lline(D, s.cx, s.cy, x, y, KC.white);
+  }
+  const segN = 8, segW = Math.max(2, Math.floor((L.fuel.w - 8) / segN) - 1), lit = Math.round(segN * clamp(0.3 + 0.65 * j.thrust + 0.05 * Math.sin(t * 3), 0, 1));
+  for (const [row, off] of [[0, 0], [1, 1]]) for (let q = 0; q < segN; q++) lrect(D, L.fuel.x + 6 + q * (segW + 1), L.fuel.y + 8 + row * 7, segW, 5, q < lit - off * (t % 2 < 1 ? 0 : 0) ? KC.green : KC.greenD);
+  // clock
+  const now = new Date(), cs = String(now.getHours()).padStart(2, '0') + (now.getSeconds() % 2 ? ':' : ' ') + String(now.getMinutes()).padStart(2, '0');
+  const csc = L.clk.w > tw(cs, 2) + 8 && L.clk.h > 22 ? 2 : 1;
+  ltext(D, cs, L.clk.x + ((L.clk.w - tw(cs, csc)) >> 1), L.clk.y + ((L.clk.h - 5 * csc) >> 1) + 1, KC.amber, csc);
+  // annunciators
+  const g0 = Math.max(0, groundAt(j.x, j.y)), agl = j.z - g0, blink = (t * 4 | 0) % 2;
+  const ON = {
+    PULL: agl < 22 && j.pitch < -0.08 && blink ? KC.red : 0, LOW: agl < 30 ? hex(0xff8a1e) : 0, SINK: CK.vs < -14 && agl < 90 ? hex(0xff8a1e) : 0,
+    'OVER G': CK.g > 2.6 ? KC.red : 0, 'A/B': j.thrust > 0.5 ? hex(0xff8a1e) : 0, MSL: S.msl > 0 ? KC.yellow : 0, ROLL: j.rollT > 0 ? hex(0xff8a1e) : 0, AUTO: 0,
+  };
+  for (const A of L.ann) {
+    const on = ON[A.t];
+    lrect(D, A.x, A.y, A.w, A.h, KC.bevD); lrect(D, A.x + 1, A.y + 1, A.w - 2, A.h - 2, on || KC.plate);
+    ltext(D, A.t, A.x + ((A.w - tw(A.t)) >> 1), A.y + ((A.h - 5) >> 1), on ? hex(0x1a1208) : KC.plateT);
+  }
+  }
+  lctx.putImageData(L.img, 0, L.top);
+}
+
 /* ---------------- frame ---------------- */
 let last = performance.now();
 const grain = $('grain');
@@ -1388,18 +1897,21 @@ function makeGrain() {
 }
 function render(dt, noCam) {
   if (!noCam) setupCamera(dt);
-  renderVoxel(); drawSun();
+  const V = viewNow(); TOPV = V === 2; TOPK = BW / 360;
+  if (TOPV) renderTop(); else { renderVoxel(); drawSun(); }
   MASK.fill(0); SMASK.fill(0);
-  drawJetShadow(player); for (const e of enemies) drawJetShadow(e);
+  if (V !== 1) drawJetShadow(player);
+  for (const e of enemies) drawJetShadow(e);
   drawClouds();
   for (const e of enemies) drawJet(e, 2);
-  drawJet(player, 1);
+  if (V !== 1) drawJet(player, 1);
   outlinePass(1); outlinePass(2);
   for (const e of enemies) if (e.alive) drawTrails(e, hex(0xf3f7fb), hex(0xdbe5ef));
-  drawTrails(player, hex(0xffffff), hex(0xe2ebf3));
+  if (V !== 1) drawTrails(player, hex(0xffffff), hex(0xe2ebf3));
   drawMissiles(); drawBullets(); drawParticles(); drawPilot();
   lctx.putImageData(IMG, 0, 0);
-  if (!S.title) { markers(); if (player.alive) altTape(); speedLines(dt); }
+  if (!S.title) { markers(); if (V === 1) drawCockpit(dt); else { if (player.alive) altTape(); if (V === 0) speedLines(dt); } }
+  TOPV = false;
   if (S.flash > 0) { lctx.fillStyle = `rgba(255,240,210,${(S.flash * 0.55).toFixed(2)})`; lctx.fillRect(0, 0, BW, BH); }
   const sh = S.shake > 0 ? S.shake * PX * 1.5 : 0, ox = sh ? Math.round(rnd(-1, 1) * sh) : 0, oy = sh ? Math.round(rnd(-1, 1) * sh) : 0;
   if (ox || oy) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); }

@@ -1,6 +1,9 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
-OUT = '/home/claude/fly-portfolio/test/shots/'
+import os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'test', 'shots') + '/'
+os.makedirs(OUT, exist_ok=True)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
@@ -9,7 +12,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e)))
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         t0 = asyncio.get_event_loop().time()
-        await pg.goto('file:///home/claude/fly-portfolio/site/index.html')
+        await pg.goto('file://' + os.path.join(ROOT, 'site', 'index.html'))
         for i, ms in enumerate([300, 700, 1100, 1600, 2200]):
             await pg.wait_for_timeout(ms - (0 if i == 0 else [300, 700, 1100, 1600, 2200][i-1]))
             await pg.screenshot(path=f'{OUT}L{i}.png')

@@ -256,7 +256,12 @@ html.playing #main,html.playing #top,html.playing #rail,html.playing #alt{displa
 html.playing canvas#c{cursor:crosshair;z-index:5}
 #game .hud{position:fixed;z-index:21;font:9px/1.9 var(--px);color:var(--txt);background:rgba(12,20,32,.78);padding:8px 10px 6px;border:2px solid rgba(255,255,255,.14);pointer-events:none;white-space:nowrap}
 #game .hud b{color:#fff;font-weight:400} #game .hud .lbl{color:#9fb0c4}
-#tl{top:12px;left:12px} #bl{bottom:12px;left:12px}
+#hint{position:fixed;left:0;right:0;bottom:0;height:20px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 10px;background:#15161d;color:#9a9eaa;font:10px/1 var(--mono,ui-monospace),ui-monospace,Menlo,monospace;letter-spacing:.02em;z-index:21;pointer-events:none;white-space:nowrap;overflow:hidden}
+#hint.hide{display:none}
+#game #hint .hud{position:static;background:none;border:0;padding:0;font:inherit;color:inherit;line-height:1;display:inline}
+#game #hint .hud.hide{display:none} #game #hint .lbl{color:#7d818d} #game #hint b{color:#ecebe6;font-weight:400}
+#hint .pip{width:4px;height:7px;margin-left:1px;vertical-align:-1px}
+@media (max-width:760px){#hint .keys{display:none}#hint{justify-content:flex-end}}
 #tr{position:fixed;top:12px;right:12px;display:flex;gap:6px;z-index:22}
 #game button{font:9px var(--px);color:var(--txt);background:rgba(22,40,64,.85);border:2px solid rgba(255,255,255,.2);padding:8px 10px;cursor:pointer}
 #game button:hover,#game button:focus-visible{background:var(--acc);outline:none}
